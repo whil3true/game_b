@@ -42,7 +42,7 @@ function action(act:string){
   if(act==='mute'||act==='shake'||act.startsWith('quality-')){
     if(act==='mute'){options.muted=!options.muted;sound.muted=options.muted;}
     if(act==='shake')options.shake=!options.shake;
-    if(act.startsWith('quality-')){const q=act.slice(8);if(q==='low'||q==='medium'||q==='high'){options.quality=q;stage.setQuality(q);}}
+    if(act.startsWith('quality-')){const q=act.slice(8);if(q==='auto'||q==='low'||q==='medium'||q==='high'){options.quality=q;stage.setQuality(q);}}
     ledger.writeOptions(options);updateUI();sound.cue('select');return;
   }
   if(act.startsWith('etch-')&&run&&choose(run,act.slice(5) as Etching)){
@@ -116,7 +116,8 @@ function animate(now:number){
   }
   titleFrame.time=displayTime;
   const f=menu||!run?titleFrame:frame(run);
-  stage.render(f,screen==='play'||menu||screen==='won'||screen==='lost'?dt:0,menu?'title':'game',options.shake);
+  const plateTitle=menu&&stage.illustratedTitle;document.body.classList.toggle('plate-title',plateTitle);
+  if(!plateTitle)stage.render(f,screen==='play'||menu||screen==='won'||screen==='lost'?dt:0,menu?'title':'game',options.shake);
   sound.update(menu,screen==='play',!!run&&localEnemies(run).length>0,dt);
   uiClock+=dt;if(uiClock>.085||!stats.frames){updateUI();uiClock=0;}
   stats.frames++;if(!stats.loadMs){stats.loadMs=performance.now();document.body.dataset.ready='true';}

@@ -94,7 +94,7 @@ export function cast(r:Run,aim:Vec|undefined,out:Effect[]){
   if(r.spindle){recall(r,out);return;}
   const a=aim||nearest(r),dd=dist(p,a),angle=dd<.15?p.facing:Math.atan2(a.x-p.x,a.z-p.z);
   p.facing=angle;p.action=1;p.castCd=.16;p.casts++;
-  const length=clamp(dd,3.8,has(r,'range')?14:10);
+  const length=clamp(dd+1.05,3.8,has(r,'range')?14:10);
   r.spindle={x:p.x,z:p.z,mode:'out',vx:Math.sin(angle),vz:Math.cos(angle),left:length,age:0,hit:[],snared:[],returned:[],marks:0};
   event(out,'cast',p);
 }
@@ -212,6 +212,10 @@ function hazards(r:Run,dt:number,out:Effect[]){
   for(const shot of r.shots){
     const from={x:shot.x,z:shot.z};shot.x+=shot.vx*dt;shot.z+=shot.vz*dt;shot.life-=dt;
     if(cover.some(b=>dist(b,linePoint(b,from,shot))<b.r)){shot.life=0;continue;}
+    if(r.spindle?.mode==='anchored'){
+      const at=linePoint(shot,r.player,r.spindle);
+      if(at.t>.15&&at.t<.98&&dist(at,shot)<.30){shot.life=0;event(out,'snare',at);continue;}
+    }
     if(dist(r.player,linePoint(r.player,from,shot))<.56){shot.life=0;hurtPlayer(r,shot.damage,shot.damage===stats.regent.damage?'regent':'ray',out);}
   }
   r.shots=r.shots.filter(s=>s.life>0);

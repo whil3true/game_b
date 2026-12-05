@@ -38,14 +38,15 @@ for(const c of courts){
 }
 export const stations = courts.map(c=>({x:c.x+(c.id===0?-1.4:c.id===3?0:.8), z:c.z+(c.id===0?-1.9:c.id===3?-4.1:-1.6)}));
 export const wells = courts.slice(1,3).map(c=>({x:c.x+(c.id===1?-4.1:4.7),z:c.z+2.55}));
-const arches=[
-  [[-5,-5.95,1.62,.22],[-7.83,-3.85,1.23,.92]],
-  [[-4.9,-5.4,1.7,-.65],[-7.62,-.95,1.45,1.1]],
-  [[4.6,-5.45,1.75,-.62]],
-  [[-3.7,-6.55,1.86,.16],[.55,-7.10,1.85,.02],[4.75,-6.20,1.60,-.42]]
+// x, z, half-span, facing, capital height and missing crown stones.
+export const courtArches=[
+  [[-6.72,-5.08,1.92,.92,3.8,0],[-3.02,-7.35,1.28,.27,2.62,3]],
+  [[-4.9,-5.4,1.7,-.65,4.35,0],[-7.62,-.95,1.45,1.1,3.1,2]],
+  [[4.6,-5.45,1.75,-.62,2.4,2]],
+  [[-3.7,-6.55,1.86,.16,3.8,0],[.55,-7.10,1.85,.02,4.55,0],[4.75,-6.20,1.60,-.42,3.42,2]]
 ];
 export const cover:(Vec & {r:number})[]=[...blocks,...stations.map(v=>({...v,r:.71})),...wells.map(v=>({...v,r:.47}))];
-for(const c of courts)for(const [x,z,r,angle] of arches[c.id])for(const side of [-1,1]){
+for(const c of courts)for(const [x,z,r,angle] of courtArches[c.id])for(const side of [-1,1]){
   cover.push({x:c.x+x+side*r*Math.cos(angle),z:c.z+z-side*r*Math.sin(angle),r:.65});
 }
 for(const [id,x,z,r] of [[0,7.82,.54,.35],[0,2.15,-9.6,2.32],[1,-8.95,-2.4,2],[2,1.7,-6.24,.45],[2,7.52,-1.92,.34],[3,2.85,-9.32,2.48]]){

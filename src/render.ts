@@ -1,3 +1,4 @@
+import { CoastPlate } from './plate';
 import * as T from 'three';
 import { palette as C, sculpt } from './mesh';
 import { buildCourt, buildBridge, offshore } from './architecture';
@@ -35,7 +36,7 @@ void main(){
  col=mix(col,vec3(.68,.82,.68),smoothstep(.83,.99,bands)*shelf*shelf*smoothstep(.22,.74,a+b*.27)*(.36+.24*b));
  float spec=smoothstep(.82,.99,w)*smoothstep(.50,.75,b);
  col+=vec3(.29,.30,.21)*spec*(.42+.5*a);
- float distanceFog=smoothstep(42.,135.,length(p-cameraPosition.xz));
+ float distanceFog=smoothstep(42.,135.,length(p-vec2(0.,-5.)));
  gl_FragColor=vec4(mix(col,vec3(.63,.74,.69),distanceFog*.88),1.);
 }`;
 function tiled(name:string,color=false){
@@ -90,12 +91,17 @@ export class Stage {
   private aspect=1;
   private lastMode='';
   private quality='high';
+  private plate?:CoastPlate;
+  private usePlate=false;
+  private software=false;
   private kick=0;
   private random=rng(5213);
   detail:'full'|'target';
   constructor(public canvas:HTMLCanvasElement,detail:'full'|'target'='full'){
     this.detail=detail;
     this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+    const gl=this.renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info');
+    this.software=!!info&&/swiftshader|llvmpipe|software/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
     this.renderer.outputColorSpace=T.SRGBColorSpace;
     this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=T.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate=false;this.renderer.shadowMap.needsUpdate=true;
@@ -148,7 +154,14 @@ export class Stage {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,max));this.renderer.setSize(w,h,false);
     this.titleCam.aspect=this.aspect;this.titleCam.updateProjectionMatrix();this.gameCam.updateProjectionMatrix();
   }
-  setQuality(q:string){this.quality=q;this.renderer.shadowMap.enabled=q!=='low';this.renderer.shadowMap.needsUpdate=true;this.wind.visible=q!=='low';this.resize();}
+  setQuality(q:string){
+    this.quality=q==='auto'?(this.software?'low':'high'):q;
+    this.usePlate=this.quality==='low';
+    if(this.usePlate&&!this.plate){this.plate=new CoastPlate();this.scene.add(this.plate.mesh);}
+    this.renderer.shadowMap.enabled=this.quality!=='low';this.renderer.shadowMap.needsUpdate=true;
+    this.wind.visible=this.quality!=='low';this.resize();
+  }
+  get illustratedTitle(){return this.usePlate;}
   private updateActor(actor:ViewActor,time:number){
     let el=this.people.get(actor.id);
     if(!el||el.puppet.kind!==actor.kind){
@@ -218,6 +231,9 @@ export class Stage {
       }else{this.titleCam.position.set(f.player.x+3.68,deckHeight(f.player)+2.4,f.player.z+4.4);this.titleCam.lookAt(f.player.x,deckHeight(f.player)+1.02,f.player.z);}
     }
     this.camera.updateMatrixWorld();this.sky.position.copy(this.camera.position);
+    const baked=!!(this.usePlate&&this.plate?.ready&&mode==='game');
+    if(this.plate){this.plate.mesh.visible=baked;if(baked)this.plate.update(this.gameCam,this.focus,this.clock);}
+    this.stillLife.visible=this.water.visible=this.sky.visible=!baked;
     this.updateActor(f.player,f.time);
     for(const e of f.foes)this.updateActor(e,f.time+e.id*.15);
     for(const [id,el] of this.people)if(id!==f.player.id&&!f.foes.some(e=>e.id===id))this.drop(id,el);

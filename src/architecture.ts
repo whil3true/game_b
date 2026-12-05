@@ -1,6 +1,6 @@
 import { chartHouse, boat, quayTools, shoreFlowers } from './landmarks';
 import { Clay, palette as C, type P } from './mesh';
-import { courts, bridges, blocks, stations, wells, rng, TAU, type Court } from './world';
+import { courts, courtArches, bridges, blocks, stations, wells, rng, TAU, type Court } from './world';
 
 type Rand=()=>number;
 const stoneTones=['#b5ab92','#b9ac8e','#c5b99c','#c3b598','#b5b39a','#c9bea3','#aaa994'];
@@ -159,24 +159,25 @@ export function buildCourt(p:Clay,c:Court){
     const x=c.x+Math.cos(a)*c.rx*f,z=c.z+Math.sin(a)*c.rz*f;
     if(!bridges.some(b=>[b.start,b.end].some(v=>Math.hypot(x-v.x,z-v.z)<2.5)))shoreFlowers(p,x,y+.035,z,.74+rd()*.43,j+117*c.id);
   }
+  for(const [x,z,r,angle,height,missing] of courtArches[c.id])arch(p,c.x+x,y,c.z+z,r,height,angle,missing);
   if(c.id===0){
     chartHouse(p,c.x+2.15,y-.30,c.z-9.60,1.14,.36);
     quayTools(p,c.x-4.25,y-1.10,c.z+8.45,-.58);boat(p,c.x-5.3,-1.62,c.z+10.55,1.83,.77);
-    arch(p,c.x-5.0,y,c.z-5.95,1.62,3.8,.22);arch(p,c.x-7.83,y,c.z-3.85,1.23,2.62,.92,3);
+    
     tree(p,c.x+7.82,y,c.z+.54,.92,rd);banner(p,c.x-2.7,y,c.z-6.72,3.7,-.27);
   } else if(c.id===1){
     chartHouse(p,c.x-8.95,y-.65,c.z-2.4,1.06,1.03);quayTools(p,c.x-6.86,y-1.16,c.z+6.78,.78);
-    arch(p,c.x-4.9,y,c.z-5.4,1.7,4.35,-.65);arch(p,c.x-7.62,y,c.z-.95,1.45,3.1,1.1,2);
+    
     for(let i=0;i<6;i++)p.box(c.x-3.7+.3*i,y,c.z+4.0,1.55,.18+(i%3)*.10,.61,C.stone,i*.34);
     banner(p,c.x+2.25,y,c.z-6.85,4.1,.35);
   } else if(c.id===2){
     boat(p,c.x+9.18,-1.65,c.z+3.62,.55,.89);
-    arch(p,c.x+4.6,y,c.z-5.45,1.75,2.4,-.62,2);tree(p,c.x+1.7,y,c.z-6.24,1.35,rd);
+    tree(p,c.x+1.7,y,c.z-6.24,1.35,rd);
     tree(p,c.x+7.52,y,c.z-1.92,.81,rd);banner(p,c.x-5.9,y,c.z+.95,3.26,.52);
   } else {
     chartHouse(p,c.x+2.85,y-.47,c.z-9.32,1.31,-.23);
-    arch(p,c.x-3.7,y,c.z-6.55,1.86,3.8,.16);arch(p,c.x+.55,y,c.z-7.10,1.85,4.55,.02);
-    arch(p,c.x+4.75,y,c.z-6.20,1.60,3.42,-.42,2);
+    
+    
     for(const d of [-1,1])banner(p,c.x+d*6.8,y,c.z-3.65,4.6,d*.44);
   }
   if(c.id===1||c.id===2){

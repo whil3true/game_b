@@ -1,8 +1,8 @@
 import { createRun, etchings, type Run } from './simulation';
 import type { Lang } from './locale';
 export const saveKey='tideglass.voyage.1',prefsKey='tideglass.options.1';
-export type Options={lang:Lang;quality:'high'|'medium'|'low';volume:number;muted:boolean;shake:boolean;best:number};
-export function defaults(language:string):Options{return {lang:language.toLowerCase().startsWith('ru')?'ru':'en',quality:'high',volume:.7,muted:false,shake:true,best:0};}
+export type Options={lang:Lang;quality:'auto'|'high'|'medium'|'low';volume:number;muted:boolean;shake:boolean;best:number};
+export function defaults(language:string):Options{return {lang:language.toLowerCase().startsWith('ru')?'ru':'en',quality:'auto',volume:.7,muted:false,shake:true,best:0};}
 const num=(v:unknown,lo:number,hi:number)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi;
 const ids=(x:unknown,max:number)=>Array.isArray(x)&&x.length<=max+1&&x.every(v=>Number.isInteger(v)&&v>=0&&v<=max)&&new Set(x).size===x.length;
 const point=(p:{x:number;z:number})=>p&&num(p.x,-150,150)&&num(p.z,-150,150);
@@ -36,7 +36,7 @@ export class Ledger{
   restore(){const s=this.read(saveKey),r=decodeRun(s);this.invalid=!!s&&!r;return r;}
   options(lang:string):Options{
     const def=defaults(lang);try{const p=JSON.parse(this.read(prefsKey)||'{}');
-      return {lang:p.lang==='en'||p.lang==='ru'?p.lang:def.lang,quality:['low','medium','high'].includes(p.quality)?p.quality:def.quality,
+      return {lang:p.lang==='en'||p.lang==='ru'?p.lang:def.lang,quality:['auto','low','medium','high'].includes(p.quality)?p.quality:def.quality,
         volume:num(p.volume,0,1)?p.volume:def.volume,muted:p.muted===true,shake:p.shake!==false,best:num(p.best,0,2e7)?p.best:0};
     }catch{return def;}
   }

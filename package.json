@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test scripts --max-warnings=0",
@@ -13,7 +15,8 @@
     "serve": "node scripts/serve.mjs",
     "smoke": "node scripts/smoke.mjs",
     "benchmark": "node scripts/benchmark.mjs",
-    "zip": "python3 scripts/package.py"
+    "zip": "python3 scripts/package.py",
+    "art:bake": "npm run build && node scripts/bake.mjs"
   },
   "dependencies": {
     "three": "0.180.0"
