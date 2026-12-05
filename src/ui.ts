@@ -1,7 +1,7 @@
 import { words, locationKeys,fmtTime,type Word } from './locale';
 import type { Options } from './storage';
 import { armoured,crossBearing,localEnemies,promptAt, type Run } from './simulation';
-import { courts, bridges, bridgeOpen } from './world';
+import { courts, courtRim, bridges, bridgeOpen } from './world';
 
 export type Screen='title'|'play'|'pause'|'atlas'|'settings'|'confirm'|'reward'|'won'|'lost'|'guide';
 type UIState={screen:Screen;run:Run|null;saved:boolean;options:Options;storageWarning:'noStorage'|'invalidSave'|null};
@@ -66,13 +66,13 @@ export class UI{
       set('court-name',t[locationKeys[r.area]]+'  /  '+r.tuned.length+' · 4');
       const prompt=promptAt(r),i=document.getElementById('interaction')!;i.hidden=!prompt;if(prompt)set('interaction','E   '+t[prompt]);
       let hint:Word|null=null;
-      if(r.player.casts===0&&r.time<28)hint='hintMove';
-      else if(r.player.returns===0&&r.time<34&&r.player.casts>0)hint='hintRecall';
+      if(r.player.casts===0&&r.area===0&&foes.length)hint='hintMove';
+      else if(r.player.returns===0&&r.area===0&&foes.length&&r.player.casts>0)hint='hintRecall';
       else if((foes.some(e=>armoured(e))||r.area===0&&r.spindle&&foes.length>0)&&!(r.crossings||0))hint='crossHint';
-      else if(r.player.charge===3&&r.time<54)hint='hintCharge';
+      else if(foes.length&&r.player.charge===3&&r.time<54)hint='hintCharge';
       else if(foes.length===0&&!r.tuned.includes(r.area))hint='hintTune';
       else if(r.tuned.length===1&&r.area===0)hint='hintBridge';
-      else if(r.time>10&&r.time<17)hint='hintDash';
+      else if(foes.length&&r.time>10&&r.time<17)hint='hintDash';
       const hi=document.getElementById('tutorial')!;hi.hidden=!hint||!!prompt;if(hint)set('tutorial',t[hint]);
       document.getElementById('skill-recall')!.classList.toggle('dim',!r.spindle);document.getElementById('skill-cast')!.classList.toggle('dim',!!r.spindle);
       document.getElementById('skill-dash')!.classList.toggle('dim',r.player.dashCd>0);document.getElementById('skill-pulse')!.classList.toggle('dim',r.player.charge<3);
@@ -96,7 +96,10 @@ export class UI{
     for(const a of courts){
       const x=px(a.x),y=pz(a.z),tuned=r.tuned.includes(a.id);
       c.fillStyle=tuned?'#344f4b':'#243a3e';c.strokeStyle=tuned?'#d8bd80':'#90a69a';c.lineWidth=2;
-      c.beginPath();c.ellipse(x,y,a.rx*7,a.rz*3.1,-.12,0,Math.PI*2);c.fill();c.stroke();
+      c.beginPath();
+      for(let i=0;i<48;i++){const edge=courtRim(a,i*Math.PI/24),dx=(edge.x-a.x)*7,dz=(edge.z-a.z)*3.1;
+        if(!i)c.moveTo(x+dx,y+dz);else c.lineTo(x+dx,y+dz);}
+      c.closePath();c.fill();c.stroke();
       c.fillStyle=tuned?'#ecd18f':'#adc6ba';c.beginPath();c.arc(x,y,5,0,Math.PI*2);if(tuned)c.fill();else c.stroke();
       c.fillStyle='#efe5c9';c.font='600 25px Cormorant, Georgia, serif';c.fillText(t[locationKeys[a.id]],x,y+44);
     }

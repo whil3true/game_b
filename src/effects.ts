@@ -15,17 +15,46 @@ function batch(geometry:T.BufferGeometry){
   const mesh=new T.InstancedMesh(g,m,capacity);mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;mesh.count=0;mesh.renderOrder=4;
   return {mesh,fade};
 }
+function impactTexture(){
+  const raster=document.createElement('canvas');raster.width=raster.height=96;
+  const ctx=raster.getContext('2d')!;
+  const star=(scale:number,fill:string)=>{
+    const points=[[0,-40],[5,-9],[24,-18],[11,-3],[40,3],[8,8],[17,28],[1,13],[-12,35],[-9,9],[-38,16],[-13,0],[-26,-18],[-5,-9]];
+    ctx.beginPath();
+    for(const [i,[x,y]] of points.entries()){
+      if(i===0)ctx.moveTo(48+x*scale,48+y*scale);else ctx.lineTo(48+x*scale,48+y*scale);
+    }
+    ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+  };
+  star(1.13,'#683c35');star(.91,'#ffc177');star(.57,'#fff6d5');
+  return new T.CanvasTexture(raster);
+}
 export class BurstPool{
   private shards;private rings;
   private motes:Mote[]=[];
   private cursor=0;
   private random=rng(3431);
   private transform=new T.Object3D();
-  constructor(scene:T.Scene,shard:T.BufferGeometry,ring:T.BufferGeometry){
+  private ink=impactTexture();
+  private flashes:{sprite:T.Sprite;age:number;duration:number;size:number}[]=[];
+  constructor(private scene:T.Scene,shard:T.BufferGeometry,ring:T.BufferGeometry){
     this.shards=batch(shard);this.rings=batch(ring);scene.add(this.shards.mesh,this.rings.mesh);
   }
-  clear(){this.motes.length=0;this.cursor=0;this.shards.mesh.count=this.rings.mesh.count=0;}
+  clear(){for(const f of this.flashes){f.sprite.visible=false;f.age=f.duration;}this.motes.length=0;this.cursor=0;this.shards.mesh.count=this.rings.mesh.count=0;}
   emit(e:Effect){
+    if(e.kind==='hit'||e.kind==='break'){
+      let flash=this.flashes.find(f=>f.age>=f.duration);
+      if(!flash&&this.flashes.length<12){
+        const sprite=new T.Sprite(new T.SpriteMaterial({map:this.ink,transparent:true,depthWrite:false}));
+        sprite.renderOrder=5;this.scene.add(sprite);
+        flash={sprite,age:0,duration:0,size:1};this.flashes.push(flash);
+      }
+      if(flash){
+        flash.age=0;flash.duration=e.kind==='break'?.26:.17;flash.size=e.kind==='break'?1.36:.92;
+        flash.sprite.position.set(e.x,deckHeight(e)+(e.kind==='hit'?e.n??.82:1.75),e.z);
+        flash.sprite.material.rotation=this.random()*Math.PI*.75;flash.sprite.visible=true;
+      }
+    }
     const large=e.kind==='burst'||e.kind==='tune', ring=large||['harm','catch','heal','snare','break'].includes(e.kind);
     const tint=e.kind==='break'?'#ffde7f':e.kind==='harm'?'#ff7857':['heal','catch','snare'].includes(e.kind)?'#8ff5d0':large?'#f8e5a0':'#ffce87';
     const number=large?15:e.kind==='hit'||e.kind==='fall'?9:4;
@@ -39,6 +68,12 @@ export class BurstPool{
     }
   }
   update(dt:number){
+    for(const f of this.flashes){
+      if(!f.sprite.visible)continue;
+      f.age+=dt;const t=Math.min(1,f.age/f.duration);
+      f.sprite.scale.setScalar(f.size*(1.12-.60*t));
+      f.sprite.material.opacity=Math.min(1,(1-t)*2.3);f.sprite.visible=t<1;
+    }
     this.shards.mesh.count=this.rings.mesh.count=0;
     for(const m of this.motes){
       if(m.life<=0)continue;m.life-=dt;const fraction=clamp(m.life/m.max,0,1);

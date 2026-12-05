@@ -20,7 +20,7 @@ export function decodeRun(raw:string|null):Run|null{
     if(![r.perks,r.choices].every(a=>Array.isArray(a)&&a.length<=6&&new Set(a).size===a.length&&a.every(k=>etchings.includes(k))))return null;
     if(r.phase==='reward'&&(r.choices.length!==3||r.choices.some(p=>r.perks.includes(p))))return null;
     if(!num(r.kills,0,100)||!Array.isArray(r.enemies)||r.enemies.length>32||!Array.isArray(r.shots)||r.shots.length>80||!Array.isArray(r.waves)||r.waves.length>10)return null;
-    if(!r.enemies.every(e=>point(e)&&numericShape(e,def.enemies[0])&&['skitter','ray','bell','regent'].includes(e.kind)&&r.visited.includes(e.home)&&['hunt','tell','strike','rest','down'].includes(e.mode)&&['lunge','bolt','slam','fan'].includes(e.attack)&&num(e.hp,0,e.max)&&e.max>0&&(e.open===undefined||num(e.open,0,10))))return null;
+    if(!r.enemies.every(e=>point(e)&&numericShape(e,def.enemies[0])&&['skitter','ray','bell','regent'].includes(e.kind)&&r.visited.includes(e.home)&&['hunt','tell','strike','rest','down'].includes(e.mode)&&['lunge','bolt','slam','fan','undertow'].includes(e.attack)&&(e.attack!=='undertow'||point(e.sounding!))&&num(e.hp,0,e.max)&&e.max>0&&(e.open===undefined||num(e.open,0,10))))return null;
     if(r.spindle!==null){
       const s=r.spindle;if(!point(s)||!['out','anchored','back'].includes(s.mode)||![s.left,s.vx,s.vz,s.age,s.marks].every(Number.isFinite)||![s.hit,s.snared,s.returned].every(a=>ids(a,63)))return null;
     }

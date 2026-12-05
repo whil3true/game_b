@@ -80,3 +80,28 @@ test('original flight saves load without optional cross-bearing and armour field
  for(const e of r.enemies)delete e.open;
  const restored=decodeRun(JSON.stringify(r));assert.ok(restored);advance(restored,120);assert.ok(Number.isFinite(restored.time));
 });
+test('a Crown sounding locks its point, preserves the wind-up on resume and emits two crests',()=>{
+ const r=createRun(1729);enter(r,3);r.tuned=[0,1,2];r.visited=[0,1,2,3];r.chorus=true;
+ const boss=r.enemies.find(e=>e.kind==='regent')!;r.enemies=[boss];
+ Object.assign(boss,{hp:116,cycle:0,mode:'hunt',timer:0,x:0,z:-25});
+ Object.assign(r.player,{x:2,z:-22});
+ tick(r,still);assert.equal(boss.attack,'undertow');assert.deepEqual(boss.sounding,{x:2,z:-22});
+ const copy=decodeRun(JSON.stringify(r));assert.deepEqual(copy,r);
+ for(let i=0;i<64;i++){tick(r,{x:1,z:0});tick(copy!,{x:1,z:0});}
+ assert.deepEqual(copy,r);const warning=frame(r).warnings.find(w=>w.kind==='disc')!;
+ assert.equal(warning.x,2);assert.equal(warning.z,-22);
+ advance(r,16);assert.equal(r.waves.length,2);assert.equal(frame(r).warnings.filter(w=>w.kind==='ring').length,1);
+ assert.ok(r.waves.every(w=>w.x===2&&w.z===-22));assert.equal(r.player.hp,90);
+});
+
+test('a sealed bell answers a straight return with a delayed, avoidable bolt',()=>{
+ const r=createRun(14),e=r.enemies[0];r.enemies=[e];Object.assign(r.player,{x:0,z:13});
+ Object.assign(e,{kind:'bell',x:3,z:13,hp:100,max:100,stun:20});
+ tick(r,{...still,cast:true,aim:{x:4,z:13}});advance(r,16);
+ tick(r,{...still,recall:true});advance(r,18);
+ assert.ok(r.shots.some(s=>s.source==='bell'&&s.delay!>0));assert.equal(r.player.hp,90);
+ const dodged=decodeRun(JSON.stringify(r))!;
+ advance(r,100);
+ for(let i=0;i<80;i++)tick(dodged,{x:0,z:-1,dash:i===8});
+ assert.equal(r.harmFrom,'bell');assert.equal(r.player.hp,79);assert.equal(dodged.player.hp,90);
+});

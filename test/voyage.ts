@@ -1,4 +1,4 @@
-import { createRun, tick, choose, localEnemies, promptAt, stepTime, type Run, type Input } from '../src/simulation';
+import { createRun, tick, choose, armoured, crossBearing, localEnemies, promptAt, stepTime, type Run, type Input } from '../src/simulation';
 import { stations, dist, walkable, type Vec } from '../src/world';
 type Style='weave'|'chime'|'direct';
 const cell=.65;
@@ -69,9 +69,20 @@ export function voyage(seed:number,style:Style,east=false,sample=false){
     if(r.area===1&&promptAt(r)==='tune')keep('archive');
     if(r.area===2&&localEnemies(r).length>1)keep('orchardFight');
     if(r.area===2&&promptAt(r)==='tune')keep('orchard');
-    if(r.area===3&&localEnemies(r).length){keep('boss');if(localEnemies(r)[0].wind>.72)keep('warning');if(localEnemies(r)[0].hp<125)keep('second');const boss=localEnemies(r).find(e=>e.kind==='regent');if(boss&&(boss.open||0)>1.0)keep('openCore');
-      if(boss){const dx=r.player.x-boss.x,dz=r.player.z-boss.z;
-        if(Math.abs(dx*.847-dz*.531)<.66&&dx*.531+dz*.847<-.40&&dist(boss,r.player)<2.25)keep('overlap');}}
+    if(r.spindle?.mode==='anchored'&&crossBearing(r)&&localEnemies(r).some(e=>e.mark>0))keep('gold');
+    if(r.area===3){
+      const boss=localEnemies(r).find(e=>e.kind==='regent');
+      if(boss){
+        keep('boss');
+        if(boss.wind>.72)keep('warning');
+        if(boss.hp<125)keep('second');
+        if(!armoured(boss)&&(boss.open||0)>1.0)keep('openCore');
+        if(armoured(boss)&&boss.mode==='tell'&&boss.timer>.43)keep('closedCore');
+        if(boss.mode==='tell'&&boss.attack==='undertow'&&boss.timer>.45)keep('undertow');
+        const dx=r.player.x-boss.x,dz=r.player.z-boss.z;
+        if(Math.abs(dx*.847-dz*.531)<.68&&dx*.531+dz*.847<-.40&&dist(boss,r.player)<2.25)keep('overlap');
+      }
+    }
     if(r.area===3&&promptAt(r)==='tune')keep('finish');
   }
   return {r,samples};

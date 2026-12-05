@@ -16,7 +16,8 @@
     "smoke": "node --import=tsx scripts/smoke.mjs",
     "benchmark": "node --import=tsx scripts/benchmark.mjs",
     "zip": "python3 scripts/package.py",
-    "art:bake": "npm run build && node scripts/bake.mjs"
+    "art:bake": "npm run build && node scripts/bake.mjs",
+    "balance": "node --import=tsx scripts/balance.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

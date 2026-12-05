@@ -1,6 +1,6 @@
-import { chartHouse, boat, quayTools, shoreFlowers, archiveWall, glassBower, tideOrgan, courtMosaic } from './landmarks';
+import { chartHouse, boat, quayTools, shoreFlowers, archiveWall, glassBower, tideOrgan, crownSpillway, courtMosaic } from './landmarks';
 import { Clay, palette as C, type P } from './mesh';
-import { courts, courtArches, bridges, blocks, stations, wells, rng, TAU, type Court } from './world';
+import { courts, courtRim, courtArches, bridges, blocks, stations, wells, rng, TAU, type Court } from './world';
 
 type Rand=()=>number;
 const stoneTones=['#b5ab92','#b9ac8e','#c5b99c','#c3b598','#b5b39a','#c9bea3','#aaa994'];
@@ -21,7 +21,7 @@ export function dial(p:Clay,x:number,y:number,z:number,r:number,major=true){
   }
 }
 function sector(p:Clay,c:Court,a:number,b:number,inner:number,outer:number,y:number,depth:number,tone:string){
-  const pos=(ang:number,r:number,h:number):P=>[c.x+Math.cos(ang)*c.rx*r,h,c.z+Math.sin(ang)*c.rz*r];
+  const pos=(ang:number,r:number,h:number):P=>{const at=courtRim(c,ang,r);return [at.x,h,at.z];};
   for(let j=0;j<2;j++){
     const t=a+(b-a)*j/2,end=a+(b-a)*(j+1)/2;
     p.quad(pos(t,inner,y),pos(end,inner,y),pos(end,outer,y),pos(t,outer,y),tone);
@@ -35,9 +35,17 @@ function rock(p:Clay,x:number,y:number,z:number,r:number,h:number,rd:Rand){
 }
 function course(p:Clay,c:Court,rd:Rand){
   const h=c.h;
-  p.profile(c.x,0,c.z,[[-4,c.rx*.89,c.rz*.89],[-2.2,c.rx*1.03,c.rz*1.03],[-.65+h,c.rx*.98,c.rz*.98],[-.47+h,c.rx,c.rz],[-.38+h,c.rx,c.rz],[-.32+h,c.rx*1.005,c.rz*1.005],[-.04+h,c.rx,c.rz],[h,c.rx*.988,c.rz*.988]],64,[C.basalt,C.slate,C.basalt,C.brass,C.deep,C.grout,C.grout,C.grout]);
+  const courses=[[-4,.89],[-2.2,1.03],[-.65+h,.98],[-.47+h,1],[-.38+h,1],[-.32+h,1.005],[-.04+h,1],[h,.988]];
+  const tones=[C.basalt,C.slate,C.basalt,C.brass,C.deep,C.grout,C.grout];
+  for(let i=0;i<64;i++){
+    const a=TAU*i/64,b=TAU*(i+1)/64;
+    const at=(angle:number,layer:number):P=>{const q=courtRim(c,angle,courses[layer][1]);return [q.x,courses[layer][0],q.z];};
+    for(let j=0;j<courses.length-1;j++)p.quad(at(a,j),at(a,j+1),at(b,j+1),at(b,j),tones[j]);
+    p.tri([c.x,h,c.z],at(b,7),at(a,7),C.grout);
+  }
   for(let i=0;i<43;i++){
-    const a=TAU*i/43;rock(p,c.x+Math.cos(a)*c.rx*.99,-3.35,c.z+Math.sin(a)*c.rz*.99,.52+rd()*.84,1.3+rd()*2.0,rd);
+    const q=courtRim(c,TAU*i/43,.99);
+    rock(p,q.x,-3.35,q.z,.52+rd()*.84,1.3+rd()*2.0,rd);
   }
   const paving=c.id===3?['#8e9c98','#a6b0a4','#8d9f9b','#b2b7a7','#9ea89d']:c.id===1?['#adb19e','#9ba69a','#bdc0aa','#b2b7ac','#a1b0aa']:stoneTones;
   for(let j=0;j<8;j++){
@@ -47,11 +55,16 @@ function course(p:Clay,c:Court,rd:Rand){
       sector(p,c,a+.0025,b-.0025,inn,out,h+.009+rd()*.011,.095,choose(paving,rd));
     }
   }
-  p.arc(c.x,h+.024,c.z,c.rx*.967,c.rz*.967,.055,0,TAU,C.bronze,96);
-  p.arc(c.x,h+.026,c.z,c.rx*.91,c.rz*.91,.036,0,TAU,C.edge,96);
+  for(let i=0;i<96;i++){
+    const a=TAU*i/96,b=TAU*(i+1)/96;
+    for(const [k,width,tone] of [[.967,.0045,C.bronze],[.91,.003,C.edge]] as const){
+      const on=(angle:number,r:number):P=>{const q=courtRim(c,angle,r);return [q.x,h+.026,q.z];};
+      p.quad(on(a,k),on(b,k),on(b,k+width),on(a,k+width),tone);
+    }
+  }
   for(let i=0;i<76;i++){
-    const a=TAU*i/76,w=i%5===0?.18:.08;
-    p.box(c.x+Math.cos(a)*c.rx*.94,h+.025,c.z+Math.sin(a)*c.rz*.94,w,.012,.028,C.bronze,-a,.004);
+    const a=TAU*i/76,w=i%5===0?.18:.08,q=courtRim(c,a,.94);
+    p.box(q.x,h+.028,q.z,w,.012,.028,C.bronze,-a,.004);
   }
 }
 export function column(p:Clay,x:number,y:number,z:number,h:number,broken=false){
@@ -178,6 +191,7 @@ export function buildCourt(p:Clay,c:Court){
     tree(p,c.x+1.7,y,c.z-6.24,1.35,rd);
     tree(p,c.x+7.52,y,c.z-1.92,.81,rd);banner(p,c.x-5.9,y,c.z+.95,3.26,.52);
   } else {
+    crownSpillway(p,c.x+c.rx*1.13-.20,y,c.z-.5);
     tideOrgan(p,c.x-4.45,y,c.z-7.94,.34);tideOrgan(p,c.x+6.46,y,c.z-5.62,-.80);
     chartHouse(p,c.x+2.85,y-.47,c.z-9.32,1.31,-.23);
     

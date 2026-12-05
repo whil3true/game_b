@@ -6,14 +6,14 @@ export const stepTime=1/60;
 export const etchings=['fork','wake','snare','mend','range','echo'] as const;
 export type Etching=typeof etchings[number];
 type Form=Exclude<Species,'keeper'>;
-type Attack='lunge'|'bolt'|'slam'|'fan';
+type Attack='lunge'|'bolt'|'slam'|'fan'|'undertow';
 type EnemyMode='hunt'|'tell'|'strike'|'rest'|'down';
 export type Enemy=ViewActor & {
   kind:Form; home:number; hp:number; max:number; mode:EnemyMode; timer:number; duration:number; attack:Attack;
-  aim:number; cycle:number; hit:boolean; slow:number; mark:number; stun:number; open?:number;
+  aim:number; cycle:number; hit:boolean; slow:number; mark:number; stun:number; open?:number; sounding?:Vec;
 };
 type Spindle=Vec & {mode:'out'|'anchored'|'back';vx:number;vz:number;left:number;age:number;hit:number[];snared:number[];returned:number[];marks:number;ox?:number;oz?:number;crossed?:boolean};
-type Shot=Vec & {vx:number;vz:number;life:number;damage:number};
+type Shot=Vec & {vx:number;vz:number;life:number;damage:number;delay?:number;source?:Form};
 type Wave=Vec & {r:number;max:number;hit:boolean;speed:number;damage:number};
 export type Player=ViewActor & {hp:number;max:number;charge:number;immune:number;dashLeft:number;dashCd:number;dx:number;dz:number;castCd:number; casts:number;returns:number};
 export type Run={
@@ -81,7 +81,7 @@ export function choose(r:Run,p:Etching){
 }
 function hurtFoe(r:Run,e:Enemy,amount:number,out:Effect[],stun=0){
   if(e.hp<=0)return;
-  e.hp=Math.max(0,e.hp-amount);e.hurt=1;e.stun=Math.max(e.stun,stun*(e.kind==='regent'?.25:1));event(out,'hit',e);
+  e.hp=Math.max(0,e.hp-amount);e.hurt=1;e.stun=Math.max(e.stun,stun*(e.kind==='regent'?.25:1));event(out,'hit',e,e.kind==='regent'?1.75:e.kind==='bell'?1.18:e.kind==='ray'?1.06:.64);
   if(e.hp===0){e.mode='down';e.timer=.47;e.wind=0;r.kills++;event(out,'fall',e);}
 }
 function hurtPlayer(r:Run,amount:number,kind:Form,out:Effect[]){
@@ -136,6 +136,13 @@ function updateSpindle(r:Run,dt:number,out:Effect[]){
       const guarded=armoured(e);
       if(resonant){e.mark=0;s.marks++;p.charge=Math.min(3,p.charge+(across?2:guarded?0:1));p.returns++;}
       if(across){e.open=2.1;r.crossings=(r.crossings||0)+1;event(out,'break',e);}
+      if(resonant&&guarded&&!across){
+        // A straight return rings against the shut plate. Its answering note can be evaded.
+        const dx=p.x-e.x,dz=p.z-e.z,length=Math.hypot(dx,dz)||1;
+        r.shots.push({x:e.x,z:e.z,vx:dx/length*5.25,vz:dz/length*5.25,life:2.4,delay:.47,
+          damage:e.kind==='regent'?17:11,source:e.kind});
+        event(out,'parry',e);
+      }
       const damage=across?39:guarded?5:resonant?26:14;
       hurtFoe(r,e,damage+(resonant&&has(r,'range')?5:0),out,across?.29:.12);
       if(resonant&&has(r,'fork'))for(const other of r.enemies)if(other!==e&&other.hp>0&&dist(e,other)<2.9)hurtFoe(r,other,11,out,.10);
@@ -171,15 +178,16 @@ function steer(r:Run,e:Enemy,dir:number,amount:number){
   if(!inside(courts[e.home],q,radius))return;
   moveOnDeck(e,q.x-e.x,q.z-e.z,r.tuned,radius);e.facing=heading;e.moving=.85;e.stride+=amount*3.1;
 }
-function begin(e:Enemy,a:Attack,aim:number){
+function begin(e:Enemy,a:Attack,aim:number,target:Vec){
   e.mode='tell';e.attack=a;e.aim=aim;e.facing=aim;e.hit=false;e.cycle++;
   e.duration=a==='slam'?(e.kind==='regent'?1.04:.90):a==='lunge'?(e.kind==='regent'?.84:.64):.88;
+  if(a==='undertow'){e.duration=1.28;e.sounding={x:target.x,z:target.z};}
   e.timer=e.duration;
 }
 function callChorus(r:Run,out:Effect[]){
   const boss=r.enemies.find(v=>v.kind==='regent'&&v.hp>0);
   if(!boss||r.chorus||boss.hp>boss.max*.52)return;
-  r.chorus=true;boss.open=1.2;event(out,'tune',boss);
+  r.chorus=true;boss.cycle=0;boss.open=1.2;event(out,'tune',boss);
   const c=courts[3];
   for(let i=0;i<2;i++){
     const kind=i===0?'ray':'skitter',hp=stats[kind].hp;
@@ -190,7 +198,11 @@ const slamRadius=(e:Enemy)=>e.kind==='regent'?(e.hp<e.max*.52?6.25:5.25):3.55;
 function release(r:Run,e:Enemy,out:Effect[]){
   e.wind=0;e.action=1;event(out,'shot',e);
   if(e.attack==='lunge'){e.mode='strike';e.timer=e.kind==='regent'?.61:.40;return;}
-  if(e.attack==='slam'){r.waves.push({x:e.x,z:e.z,r:.12,max:slamRadius(e),hit:false,speed:5.9,damage:stats[e.kind].damage});}
+  if(e.attack==='undertow'&&e.sounding){
+    // A hollow tidal ring expands from the place marked in the wind-up. The second crest follows it.
+    for(const radius of [.28,-2.16])r.waves.push({...e.sounding,r:radius,max:4.85,hit:false,speed:5.2,damage:24});
+    event(out,'tide',e.sounding);
+  }else if(e.attack==='slam'){r.waves.push({x:e.x,z:e.z,r:.12,max:slamRadius(e),hit:false,speed:5.9,damage:stats[e.kind].damage});}
   else{
     const angles=e.attack==='fan'?[-.56,-.28,0,.28,.56]:[0];
     for(const offset of angles){
@@ -198,14 +210,14 @@ function release(r:Run,e:Enemy,out:Effect[]){
       r.shots.push({x:e.x+.48*Math.sin(a),z:e.z+.48*Math.cos(a),vx:Math.sin(a)*v,vz:Math.cos(a)*v,life:2.3,damage:stats[e.kind].damage});
     }
   }
-  e.mode='rest';e.timer=e.kind==='regent'?(e.attack==='slam'?1.25:.43):.93;
+  e.mode='rest';e.timer=e.kind==='regent'?(e.attack==='slam'||e.attack==='undertow'?1.25:.43):.93;
 }
 function enemyTick(r:Run,e:Enemy,dt:number,out:Effect[]){
   e.open=Math.max(0,(e.open||0)-dt);e.hurt=Math.max(0,e.hurt-dt*4.8);e.action=Math.max(0,e.action-dt*3.6);e.mark=Math.max(0,e.mark-dt);e.slow=Math.max(0,e.slow-dt);e.marked=e.mark>0;e.moving=0;
   if(e.mode==='down'){e.timer-=dt;e.dead=clamp(1-e.timer/.47,0,1);return;}
   if(e.home===0&&(r.openingAt===null||e.id===2&&!r.player.returns&&r.time-(r.openingAt??0)<5.5)){e.wind=0;return;}
   if(!inside(courts[e.home],r.player,-3.3)){e.wind=0;e.mode='hunt';e.timer=Math.max(.35,e.timer);return;}
-  if(e.stun>0){e.stun-=dt;return;}
+  if(e.stun>0){e.stun-=dt;if(e.kind!=='regent'||e.mode!=='tell')return;}
   const p=r.player,range=dist(e,p),heading=Math.atan2(p.x-e.x,p.z-e.z),st=stats[e.kind];
   e.timer-=dt;if(e.mode==='tell'){e.wind=clamp(1-e.timer/e.duration,0,1);if(e.timer<=0)release(r,e,out);return;}
   if(e.mode==='strike'){
@@ -223,25 +235,26 @@ function enemyTick(r:Run,e:Enemy,dt:number,out:Effect[]){
   if(e.kind==='ray'){attack='bolt';threshold=8.5;move=range<4.2?heading+Math.PI:range<6.4?heading+(e.id%2?1.52:-1.52):heading;}
   if(e.kind==='bell'){attack='slam';threshold=2.83;}
   if(e.kind==='regent'){
-    const low=e.hp<e.max*.52,seq:Attack[]=low?['fan','lunge','slam','fan','slam']:['lunge','slam','fan'];
-    attack=seq[e.cycle%seq.length];threshold=attack==='fan'?11:attack==='lunge'?6.8:4.15;
+    const low=e.hp<e.max*.52,seq:Attack[]=low?['undertow','fan','lunge','undertow','slam']:['lunge','slam','fan'];
+    attack=seq[e.cycle%seq.length];threshold=attack==='undertow'?15:attack==='fan'?11:attack==='lunge'?6.8:4.15;
   }
-  if(range<threshold&&e.timer<=0){begin(e,attack,heading);return;}
+  if(range<threshold&&e.timer<=0){begin(e,attack,heading,p);return;}
   steer(r,e,move,dt*st.speed*(e.slow>0?.48:1));
 }
 function hazards(r:Run,dt:number,out:Effect[]){
   for(const shot of r.shots){
+    if(shot.delay&&shot.delay>0){shot.delay-=dt;continue;}
     const from={x:shot.x,z:shot.z};shot.x+=shot.vx*dt;shot.z+=shot.vz*dt;shot.life-=dt;
     if(cover.some(b=>dist(b,linePoint(b,from,shot))<b.r)){shot.life=0;continue;}
     if(r.spindle?.mode==='anchored'){
       const at=linePoint(shot,r.player,r.spindle);
       if(at.t>.15&&at.t<.98&&dist(at,shot)<.30){shot.life=0;event(out,'snare',at);continue;}
     }
-    if(dist(r.player,linePoint(r.player,from,shot))<.56){shot.life=0;hurtPlayer(r,shot.damage,shot.damage===stats.regent.damage?'regent':'ray',out);}
+    if(dist(r.player,linePoint(r.player,from,shot))<.56){shot.life=0;hurtPlayer(r,shot.damage,shot.source??(shot.damage===stats.regent.damage?'regent':'ray'),out);}
   }
   r.shots=r.shots.filter(s=>s.life>0);
   for(const w of r.waves){
-    const prev=w.r;w.r+=w.speed*dt;const d=dist(r.player,w);
+    const prev=w.r;w.r+=w.speed*dt;if(w.r<0)continue;const d=dist(r.player,w);
     if(!w.hit&&d<=w.r+.28&&d>=prev-.38){w.hit=true;hurtPlayer(r,w.damage,w.max>4?'regent':'bell',out);}
   }
   r.waves=r.waves.filter(w=>w.r<w.max);
@@ -272,12 +285,28 @@ export function tick(r:Run,input:Input,dt=stepTime,out:Effect[]=[]){
   if(input.use&&r.phase==='play')interact(r,out);
   return out;
 }
+function boltLane(e:Enemy,angle:number){
+  const dx=Math.sin(angle),dz=Math.cos(angle);
+  let length=(e.kind==='regent'?7.2:6.25)*2.3+.48;
+  for(const block of cover){
+    const x=block.x-e.x,z=block.z-e.z,along=x*dx+z*dz,across=x*dz-z*dx;
+    if(along>.48&&along<length+block.r&&Math.abs(across)<block.r)
+      length=Math.min(length,Math.max(.5,along-Math.sqrt(block.r*block.r-across*across)));
+  }
+  return length;
+}
 export function frame(r:Run):ViewFrame{
-  const warnings:Warning[]=r.waves.map(w=>({...w,kind:'ring',size:w.r,angle:0,progress:1}));
+  const warnings:Warning[]=r.waves.filter(w=>w.r>=0).map(w=>({...w,kind:'ring',size:w.r,angle:0,progress:1}));
   for(const e of r.enemies)if(e.mode==='tell'){
-    const slam=e.attack==='slam',len=e.attack==='lunge'?(e.kind==='regent'?5.8:4.15):7.3;
+    if(e.attack==='undertow'&&e.sounding){
+      warnings.push({...e.sounding,kind:'disc',size:4.85,angle:0,progress:e.wind});continue;
+    }
+    const slam=e.attack==='slam',lunge=e.attack==='lunge';
     const offsets=e.attack==='fan'?[-.56,-.28,0,.28,.56]:[0];
-    for(const off of offsets)warnings.push({x:e.x,z:e.z,kind:slam?'disc':'lane',size:slam?slamRadius(e):len,angle:e.aim+off,progress:e.wind});
+    for(const off of offsets){
+      const angle=e.aim+off,size=slam?slamRadius(e):lunge?(e.kind==='regent'?5.73:4.12):boltLane(e,angle);
+      warnings.push({x:e.x,z:e.z,kind:slam?'disc':'lane',size,width:lunge?2*(stats[e.kind].radius+.54):1.12,angle,progress:e.wind});
+    }
   }
   return {player:r.player,foes:r.enemies.map(e=>e.kind==='regent'?{...e,opened:!armoured(e)}:e),spool:r.spindle?{...r.spindle,state:crossBearing(r)?'crossed':r.spindle.mode}:null,warnings,shots:r.shots,tuned:r.tuned,time:r.time};
 }

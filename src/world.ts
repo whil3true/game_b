@@ -23,9 +23,18 @@ export function linePoint(p: Vec, a: Vec, b: Vec) {
   const t = clamp(((p.x - a.x) * x + (p.z - a.z) * z) / (x*x + z*z || 1), 0, 1);
   return { x: a.x + t*x, z: a.z + t*z, t };
 }
-function lip(a: Court, b: Court) {
-  const x=b.x-a.x, z=b.z-a.z, k=0.90 / Math.hypot(x/a.rx,z/a.rz);
-  return { x:a.x+x*k, z:a.z+z*k };
+// The Crown's eastern spillway sits on a broader, square-shouldered masonry caisson.
+function rimDistance(c:Court,dx:number,dz:number,pad=0){
+  const u=dx/((c.id===3&&dx>0?1.13:1)*c.rx-pad),v=dz/(c.rz-pad);
+  return c.id===3?Math.sqrt(Math.sqrt(u*u*u*u+v*v*v*v)):Math.hypot(u,v);
+}
+export function courtRim(c:Court,angle:number,scale=1):Vec{
+  const dx=Math.cos(angle)*c.rx,dz=Math.sin(angle)*c.rz,k=scale/rimDistance(c,dx,dz);
+  return {x:c.x+dx*k,z:c.z+dz*k};
+}
+function lip(a:Court,b:Court){
+  const dx=b.x-a.x,dz=b.z-a.z,k=.90/rimDistance(a,dx,dz);
+  return {x:a.x+dx*k,z:a.z+dz*k};
 }
 export const bridges = [[0,1],[0,2],[1,3],[2,3]].map(([from,to]) => ({
   from, to, start:lip(courts[from],courts[to]), end:lip(courts[to],courts[from]), width:3.25
@@ -55,7 +64,7 @@ for(const [id,x,z,r] of [[0,7.82,.54,.35],[0,2.15,-9.6,2.32],[1,-8.95,-2.4,2],[2
 for(const [id,x,z,angle,n,step,r] of [[1,-.7,-7.66,.08,5,.83,.43],[1,-8,2.60,.98,5,.83,.43],[3,-4.45,-7.94,.34,9,.55,.36],[3,6.46,-5.62,-.80,9,.55,.36],[2,5.73,-4.58,-.52,2,3.44,.36],[2,7.61,2.72,1.18,2,3.44,.36]]){
   for(let i=0;i<n;i++){const dx=(i-(n-1)/2)*step;cover.push({x:courts[id].x+x+Math.cos(angle)*dx,z:courts[id].z+z-Math.sin(angle)*dx,r});}
 }
-export function inside(c:Court,p:Vec,pad=0){return Math.hypot((p.x-c.x)/(c.rx-pad),(p.z-c.z)/(c.rz-pad))<=.989;}
+export function inside(c:Court,p:Vec,pad=0){return rimDistance(c,p.x-c.x,p.z-c.z,pad)<=.989;}
 export function courtAt(p:Vec){return courts.find(c=>inside(c,p));}
 export function deckHeight(p:Vec){
   const court=courtAt(p);

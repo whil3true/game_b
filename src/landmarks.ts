@@ -165,3 +165,41 @@ export function courtMosaic(p:Clay,id:number,x:number,y:number,z:number){
     }
   });
 }
+
+export function crownSpillway(p:Clay,x:number,y:number,z:number){
+  p.at([x,y,z],[0,0,0],[1,1,1],()=>{
+    for(const bay of [-1,0,1]){
+      const zz=bay*1.70,head=.72-Math.abs(bay)*.24;
+      p.box(.58,-.40,zz,1.54,.55,1.67,C.darkstone);
+      p.box(.23,.15,zz,.42,head+.32,1.49,C.deep);
+      for(let i=0;i<6;i++)p.box(.47,.16,zz-.59+i*.235,.07,head,.052,C.bronze);
+      p.box(.57,head+.27,zz,.42,.13,1.59,C.brass);
+      const lip=1.30;
+      // Glazed nacre streams bend over the lip and separate above the surf.
+      for(let k=0;k<8;k++){
+        const a=zz-.67+k*.17,w=.16;
+        const point=(t:number,d:number):P=>{const q=spillwayFlow(y,(bay+1)*8+k,t);q[2]+=d;return q;};
+        const tint=['#5b9294','#88b8ab','#c2d4c2','#75aaa4'][k%4];
+        for(let j=0;j<6;j++)p.quad(point(j/6,0),point((j+1)/6,0),point((j+1)/6,w),point(j/6,w),tint);
+        p.quad([.44,.19,a],[lip,.19,a],[lip,.19,a+w],[.44,.19,a+w],tint);
+      }
+    }
+    for(const zz of [-2.57,-.85,.85,2.57]){
+      p.box(.55,-y-2.0,zz,1.91,y+2.42,.29,C.grout);
+      p.box(.49,.39,zz,1.85,.22,.38,C.pale);
+      p.box(.11,.61,zz,.60,.82,.38,C.bronze);
+      p.box(.11,1.41,zz,.68,.17,.48,C.brass);
+    }
+    p.beam([.10,1.24,-3.04],[.10,1.24,2.93],.095,.095,C.deep);
+    for(const zz of [-2.92,2.92]){
+      p.hoop(.10,1.24,zz,.86,.09,C.copper,[Math.PI/2,0,0],34);
+      for(let i=0;i<8;i++){const a=i*TAU/8;p.beam([.10,1.24,zz],[.10+Math.cos(a)*.86,1.24+Math.sin(a)*.86,zz],.045,.04,C.brass);}
+    }
+  });
+}
+
+export function spillwayFlow(height:number,lane:number,t:number):P{
+  const bay=Math.floor(lane/8)-1,index=lane%8;
+  const bend=.18+.06*Math.sin(index*1.7+bay);
+  return [1.30+.68*t+bend*Math.sin(t*Math.PI),.18+(-height-2.06)*t*t,bay*1.7-.67+index*.17+.036*Math.sin(t*7+index)];
+}
