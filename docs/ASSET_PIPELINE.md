@@ -8,7 +8,7 @@ The mesh authoring functions create bevelled stone courses, radial sectors, swep
 
 Run `python3 scripts/art.py` with NumPy and Pillow to rebuild grain, current noise and engraved plates. The maintained images are committed. For changed world geometry run `npm run art:bake` with Node, a compatible Chromium, Python and Pillow, followed by `npm run build`. The baker renders the project's actual scene in 16 colour tiles and 16 16-bit depth tiles, then stitches a 4096 × 3072 WebP and a lossless depth PNG. The blue depth channel identifies water. The 1920 × 1080 title plate comes from the title camera. Renderer versions can change antialiasing at edges.
 
-The Fine and Standard presets render geometry live. The performance preset reprojects the colour and depth plate, animates the water and renders the keeper, enemies, weapons, hazards and interactive effects as live 3D geometry. Auto selects the performance path for detected software drivers. Title art on that path is the in-engine still.
+The Fine and Standard presets render geometry live. The Performance preset places the colour plate and a water-only glint mask in the browser compositor. Its WebGL pass reprojects the matching depth plate and renders the keeper, enemies, weapons, hazards and interactive effects as live 3D geometry. Auto selects the performance path for detected software drivers. Title art on that path is the in-engine still.
 
 ## Music and interaction
 
@@ -16,4 +16,4 @@ Run `python3 scripts/score.py` with NumPy and FFmpeg. A twelve-bar score is rend
 
 ## Verification assets
 
-Run `node --import=tsx scripts/gallery.mjs` after building to regenerate the review shots. The gallery enters real saved states sampled from a legal fixed-step voyage. `node --import=tsx scripts/film.mjs` instead plays continuously using ordinary mouse and key events and encodes the browser frames as a silent MP4 using FFmpeg. The gallery and film are repository review materials and are excluded from dist.
+Run `node --import=tsx scripts/gallery.mjs` after building to regenerate the review shots. The gallery enters real saved states sampled from a legal fixed-step voyage. `node --import=tsx scripts/film.mjs` instead plays continuously using ordinary mouse and key events and captures the actual browser frames and the game’s Web Audio output. FFmpeg aligns the captured stereo mix with the screen timestamps and encodes an H.264/AAC MP4. The gallery and film are repository review materials and are excluded from dist.

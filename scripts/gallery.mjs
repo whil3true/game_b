@@ -13,6 +13,8 @@ try{
  await p.keyboard.press('Tab');await shot('chart');
  await restore(p,s.base,f.reward,'ru');await shot('etchings-ru');
  await restore(p,s.base,f.warning||f.boss);await shot('regent');await restore(p,s.base,f.second);await shot('chorus');
+ if(f.openCore){await restore(p,s.base,f.openCore);await shot('open-core');}
+ if(f.overlap){await restore(p,s.base,f.overlap);await shot('silhouette');}
  if(f.chime){await restore(p,s.base,f.chime);await p.keyboard.press('q');await shot('chime');}
  await restore(p,s.base,f.finish,'ru');await p.keyboard.press('e');await until(p,()=>window.tideglassReadout().screen==='won');await shot('tide-ru');
  await restore(p,s.base,f.nearLoss);await until(p,()=>window.tideglassReadout().screen==='lost');await shot('loss');

@@ -135,6 +135,7 @@ try{
     foreground=!document.hidden;last=performance.now();stage.snap();stage.resize();stage.renderer.shadowMap.needsUpdate=true;ui.reset();updateUI();
   });
   if(diagnostic){
+    if(query.has('recording'))Object.defineProperty(window,'tideglassAudioStream',{value:()=>sound.recordingStream()});
     const gl=stage.renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info');stats.renderer=info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
     Object.defineProperty(window,'tideglassReadout',{value:()=>({run:run?structuredClone(run):null,screen,steps,audio:sound.diagnostics(),stats:structuredClone(stats),cursor,
       actors:run?run.enemies.filter(e=>e.hp>0).map(e=>({id:e.id,...stage.project(e,.72)})):[],playerScreen:run?stage.project(run.player,.7):null,

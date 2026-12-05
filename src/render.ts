@@ -74,7 +74,7 @@ export class Stage {
   private thread:T.Mesh;
   private threadEdge:T.Mesh;
   private edgeMat=new T.MeshBasicMaterial({color:'#1d4549',side:T.BackSide});
-  private echoMat=new T.MeshBasicMaterial({color:'#a7f6d4',transparent:true,opacity:.76,depthWrite:false,depthTest:true,depthFunc:T.GreaterDepth,side:T.FrontSide,polygonOffset:true,polygonOffsetFactor:-1.6,polygonOffsetUnits:-4});
+  private echoMat=new T.MeshBasicMaterial({color:'#afe4cd',transparent:false,depthWrite:false,depthTest:true,depthFunc:T.GreaterDepth,side:T.FrontSide,polygonOffset:true,polygonOffsetFactor:-1.6,polygonOffsetUnits:-4});
   private markGeo=sculpt(material('#b7ffdf'),p=>{
     for(let i=0;i<4;i++){const a=i*TAU/4;p.arc(0,0,0,.88,.88,.13,a+.16,a+.90,'#ffffff',10);
       const x=Math.cos(a)*1.02,z=Math.sin(a)*1.02;p.at([x,.015,z],[0,-a,0],[1,1,1],()=>p.tri([.25,0,0],[.01,0,-.12],[.01,0,.12],'#ffffff'));}
@@ -185,7 +185,8 @@ export class Stage {
       if(el)this.drop(actor.id,el);
       const puppet=new Puppet(actor.kind,this.shared);puppet.root.traverse(m=>{if(m instanceof T.Mesh)m.castShadow=false;});
       if(actor.kind==='keeper')for(const j of puppet.joints){
-        const ghost=new T.Mesh(j.mesh.geometry,this.echoMat);ghost.renderOrder=9;ghost.userData.echo=true;j.mesh.add(ghost);
+        // Draw the hidden silhouette against scenery and enemy depth before the keeper writes its own depth.
+        const ghost=new T.Mesh(j.mesh.geometry,this.echoMat);ghost.renderOrder=10;j.mesh.renderOrder=11;ghost.userData.echo=true;j.mesh.add(ghost);
       }
       const shadow=new T.Mesh(this.shadeGeo,this.groundShade);const mark=new T.Mesh(this.markGeo,this.ringMat);
       this.scene.add(puppet.root,shadow,mark);el={puppet,shadow,mark};this.people.set(actor.id,el);

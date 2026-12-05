@@ -3,6 +3,8 @@ type Cue=Effect['kind']|'step'|'select'|'win'|'lose'|'choose'|'error';
 export class Sound {
   private ctx?:AudioContext;
   private bus?:GainNode;
+  private output?:GainNode;
+  private recorder?:MediaStreamAudioDestinationNode;
   private send?:ConvolverNode;
   private noise?:AudioBuffer;
   private music:HTMLAudioElement[]=[];
@@ -12,14 +14,19 @@ export class Sound {
   constructor(public volume=.70,public muted=false){}
   unlock(){
     if(!this.ctx){
-      this.ctx=new AudioContext();const ctx=this.ctx;this.bus=ctx.createGain();this.bus.connect(ctx.destination);
+      this.ctx=new AudioContext();const ctx=this.ctx;this.output=ctx.createGain();this.output.connect(ctx.destination);this.bus=ctx.createGain();this.bus.connect(this.output);
       this.send=ctx.createConvolver();const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*.65),ctx.sampleRate);
       for(let j=0;j<2;j++){const a=ir.getChannelData(j);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3)*.14;}
       this.send.buffer=ir;const wet=ctx.createGain();wet.gain.value=.18;this.send.connect(wet).connect(this.bus);
       this.noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const data=this.noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
-      this.music=['chartroom','soundings','undertow'].map(name=>{const el=new Audio('./sound/'+name+'.ogg');el.preload='auto';el.loop=true;el.volume=0;return el;});
+      this.music=['chartroom','soundings','undertow'].map(name=>{const el=new Audio('./sound/'+name+'.ogg');el.preload='auto';el.loop=true;el.volume=0;ctx.createMediaElementSource(el).connect(this.output!);return el;});
     }
     this.unlocked=true;void this.ctx.resume().catch(()=>{});
+  }
+  recordingStream(){
+    if(!this.ctx||!this.output)return null;
+    if(!this.recorder){this.recorder=this.ctx.createMediaStreamDestination();this.output.connect(this.recorder);}
+    return this.recorder.stream;
   }
   diagnostics(){return {state:this.ctx?.state??'locked',tracks:this.music.map(el=>({time:el.currentTime,paused:el.paused,volume:el.volume,error:el.error?.code??null}))};}
   suspend(){for(const el of this.music)el.pause();if(this.ctx)void this.ctx.suspend().catch(()=>{});}
