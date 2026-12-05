@@ -1,4 +1,4 @@
-import { chartHouse, boat, quayTools, shoreFlowers } from './landmarks';
+import { chartHouse, boat, quayTools, shoreFlowers, archiveWall, glassBower, tideOrgan, courtMosaic } from './landmarks';
 import { Clay, palette as C, type P } from './mesh';
 import { courts, courtArches, bridges, blocks, stations, wells, rng, TAU, type Court } from './world';
 
@@ -39,11 +39,12 @@ function course(p:Clay,c:Court,rd:Rand){
   for(let i=0;i<43;i++){
     const a=TAU*i/43;rock(p,c.x+Math.cos(a)*c.rx*.99,-3.35,c.z+Math.sin(a)*c.rz*.99,.52+rd()*.84,1.3+rd()*2.0,rd);
   }
+  const paving=c.id===3?['#8e9c98','#a6b0a4','#8d9f9b','#b2b7a7','#9ea89d']:c.id===1?['#adb19e','#9ba69a','#bdc0aa','#b2b7ac','#a1b0aa']:stoneTones;
   for(let j=0;j<8;j++){
     const out=(j+1)/8-.0025,inn=j/8+.0022,n=j===0?9:8+4*j,offset=rd()*.35;
     for(let i=0;i<n;i++){
       const a=i*TAU/n+offset,b=(i+1)*TAU/n+offset;
-      sector(p,c,a+.0025,b-.0025,inn,out,h+.009+rd()*.011,.095,choose(stoneTones,rd));
+      sector(p,c,a+.0025,b-.0025,inn,out,h+.009+rd()*.011,.095,choose(paving,rd));
     }
   }
   p.arc(c.x,h+.024,c.z,c.rx*.967,c.rz*.967,.055,0,TAU,C.bronze,96);
@@ -141,7 +142,7 @@ export function banner(p:Clay,x:number,y:number,z:number,h:number,angle:number){
 }
 export function buildCourt(p:Clay,c:Court){
   const rd=rng(90+c.id),y=c.h;
-  course(p,c,rd);dial(p,c.x,y+.032,c.z,c.rx*.60);
+  course(p,c,rd);if(c.id===0)dial(p,c.x,y+.032,c.z,c.rx*.60);else courtMosaic(p,c.id,c.x,y+.035,c.z);
   const s=stations[c.id];instrument(p,s.x,y+.032,s.z,1);
   for(const b of blocks.filter(v=>v.court===c.id)){
     if(b.kind==='tree')tree(p,b.x,y,b.z,1.11,rd);
@@ -166,15 +167,18 @@ export function buildCourt(p:Clay,c:Court){
     
     tree(p,c.x+7.82,y,c.z+.54,.92,rd);banner(p,c.x-2.7,y,c.z-6.72,3.7,-.27);
   } else if(c.id===1){
+    archiveWall(p,c.x-.7,y,c.z-7.66,.08);archiveWall(p,c.x-8.0,y,c.z+2.60,.98);
     chartHouse(p,c.x-8.95,y-.65,c.z-2.4,1.06,1.03);quayTools(p,c.x-6.86,y-1.16,c.z+6.78,.78);
     
     for(let i=0;i<6;i++)p.box(c.x-3.7+.3*i,y,c.z+4.0,1.55,.18+(i%3)*.10,.61,C.stone,i*.34);
     banner(p,c.x+2.25,y,c.z-6.85,4.1,.35);
   } else if(c.id===2){
+    glassBower(p,c.x+5.73,y,c.z-4.58,-.52);glassBower(p,c.x+7.61,y,c.z+2.72,1.18);
     boat(p,c.x+9.18,-1.65,c.z+3.62,.55,.89);
     tree(p,c.x+1.7,y,c.z-6.24,1.35,rd);
     tree(p,c.x+7.52,y,c.z-1.92,.81,rd);banner(p,c.x-5.9,y,c.z+.95,3.26,.52);
   } else {
+    tideOrgan(p,c.x-4.45,y,c.z-7.94,.34);tideOrgan(p,c.x+6.46,y,c.z-5.62,-.80);
     chartHouse(p,c.x+2.85,y-.47,c.z-9.32,1.31,-.23);
     
     

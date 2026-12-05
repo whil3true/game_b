@@ -5,8 +5,8 @@ import { buildCourt, buildBridge, offshore } from './architecture';
 import { courts, bridges, stations, TAU, deckHeight, clamp, rng, bridgeOpen, type Vec } from './world';
 import { Puppet, type Pose, type Species } from './actors';
 
-export type ViewActor=Vec & { id:number; kind:Species; facing:number; stride:number; moving:number; action:number; wind:number; hurt:number; dead:number; dash:number; marked:boolean };
-export type Effect={kind:'hit'|'burst'|'cast'|'dash'|'catch'|'tune'|'snare'|'heal'|'harm'|'fall'|'shot';x:number;z:number;angle?:number;n?:number};
+export type ViewActor=Vec & { id:number; kind:Species; facing:number; stride:number; moving:number; action:number; wind:number; hurt:number; dead:number; dash:number; opened?:boolean; marked:boolean };
+export type Effect={kind:'break'|'hit'|'burst'|'cast'|'dash'|'catch'|'tune'|'snare'|'heal'|'harm'|'fall'|'shot';x:number;z:number;angle?:number;n?:number};
 export type Warning=Vec & {kind:'ring'|'lane'|'disc';size:number;angle:number;progress:number};
 export type ViewFrame={player:ViewActor;foes:ViewActor[];spool:(Vec & {state:string})|null; shots:Vec[];warnings:Warning[];tuned:number[];time:number};
 const skyVert='varying vec3 vWorld;void main(){vWorld=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
@@ -72,6 +72,13 @@ export class Stage {
   private sky:T.Mesh;
   private sun=new T.DirectionalLight('#ffe3b5',2.22);
   private thread:T.Mesh;
+  private threadEdge:T.Mesh;
+  private edgeMat=new T.MeshBasicMaterial({color:'#1d4549',side:T.BackSide});
+  private echoMat=new T.MeshBasicMaterial({color:'#a7f6d4',transparent:true,opacity:.76,depthWrite:false,depthTest:true,depthFunc:T.GreaterDepth,side:T.FrontSide,polygonOffset:true,polygonOffsetFactor:-1.6,polygonOffsetUnits:-4});
+  private markGeo=sculpt(material('#b7ffdf'),p=>{
+    for(let i=0;i<4;i++){const a=i*TAU/4;p.arc(0,0,0,.88,.88,.13,a+.16,a+.90,'#ffffff',10);
+      const x=Math.cos(a)*1.02,z=Math.sin(a)*1.02;p.at([x,.015,z],[0,-a,0],[1,1,1],()=>p.tri([.25,0,0],[.01,0,-.12],[.01,0,.12],'#ffffff'));}
+    }).geometry;
   private anchor:T.Mesh;
   private threadMat=material('#baffdf',.94);
   private shotMeshes:T.Mesh[]=[];
@@ -140,7 +147,8 @@ export class Stage {
     for(let i=0;i<courts.length;i++){
       const glow=new T.Mesh(this.torusGeo,this.ringMat);const s=stations[i];glow.position.set(s.x,courts[i].h+.066,s.z);glow.scale.setScalar(1.05);this.lamps.push(glow);this.scene.add(glow);
     }
-    this.thread=new T.Mesh(new T.CylinderGeometry(1,1,1,5),this.threadMat);this.anchor=sculpt(this.shared,p=>{
+    const cord=new T.CylinderGeometry(1,1,1,8);
+    this.thread=new T.Mesh(cord,this.threadMat);this.thread.renderOrder=3;this.threadEdge=new T.Mesh(cord,this.edgeMat);this.scene.add(this.threadEdge);this.anchor=sculpt(this.shared,p=>{
       p.profile(0,-.42,0,[[0,.03,.03],[.33,.15,.15],[.59,.1,.1],[.84,.018,.018]],6,[C.cream,C.copper,C.edge]);p.hoop(0,.01,0,.19,.037,C.brass,[0,0,0],16);
     });this.scene.add(this.thread,this.anchor);
     const pos=new Float32Array(150*3);for(let i=0;i<150;i++){pos[i*3]=(this.random()-.5)*68;pos[i*3+1]=.9+this.random()*7;pos[i*3+2]=(this.random()-.5)*67;}
@@ -167,7 +175,10 @@ export class Stage {
     if(!el||el.puppet.kind!==actor.kind){
       if(el)this.drop(actor.id,el);
       const puppet=new Puppet(actor.kind,this.shared);puppet.root.traverse(m=>{if(m instanceof T.Mesh)m.castShadow=false;});
-      const shadow=new T.Mesh(this.shadeGeo,this.groundShade);const mark=new T.Mesh(this.torusGeo,this.ringMat);
+      if(actor.kind==='keeper')for(const j of puppet.joints){
+        const ghost=new T.Mesh(j.mesh.geometry,this.echoMat);ghost.renderOrder=9;ghost.userData.echo=true;j.mesh.add(ghost);
+      }
+      const shadow=new T.Mesh(this.shadeGeo,this.groundShade);const mark=new T.Mesh(this.markGeo,this.ringMat);
       this.scene.add(puppet.root,shadow,mark);el={puppet,shadow,mark};this.people.set(actor.id,el);
     }
     const y=deckHeight(actor);el.puppet.root.position.set(actor.x,y+.045,actor.z);el.puppet.root.rotation.y=actor.facing;
@@ -177,7 +188,7 @@ export class Stage {
     el.mark.visible=actor.marked;el.mark.position.set(actor.x,y+.075,actor.z);el.mark.scale.setScalar((scale*.45)*(1+.045*Math.sin(time*5)));
   }
   private drop(id:number,el:Person){
-    this.scene.remove(el.puppet.root,el.shadow,el.mark);el.puppet.root.traverse(v=>{if(v instanceof T.Mesh)v.geometry.dispose();});this.people.delete(id);
+    this.scene.remove(el.puppet.root,el.shadow,el.mark);el.puppet.root.traverse(v=>{if(v instanceof T.Mesh&&!v.userData.echo){v.geometry.dispose();if(v.material!==this.shared)v.material.dispose();}});this.people.delete(id);
   }
   aim(cx:number,cy:number,player:Vec):Vec{
     const rect=this.canvas.getBoundingClientRect();mouse.set((cx-rect.left)/rect.width*2-1,-((cy-rect.top)/rect.height)*2+1);
@@ -191,8 +202,8 @@ export class Stage {
   snap(){this.lastFocus=true;}
   effects(events:Effect[]){
     for(const e of events){
-      const large=e.kind==='burst'||e.kind==='tune', ring=large||['harm','catch','heal','snare'].includes(e.kind);
-      const color=e.kind==='harm'?'#ff7857':e.kind==='heal'||e.kind==='catch'||e.kind==='snare'?'#8ff5d0':large?'#f8e5a0':'#ffce87';
+      const large=e.kind==='burst'||e.kind==='tune', ring=large||['harm','catch','heal','snare','break'].includes(e.kind);
+      const color=e.kind==='break'?'#ffde7f':e.kind==='harm'?'#ff7857':e.kind==='heal'||e.kind==='catch'||e.kind==='snare'?'#8ff5d0':large?'#f8e5a0':'#ffce87';
       if(e.kind==='harm'||large)this.kick=Math.max(this.kick,large?.065:.105);
       const n=large?15:e.kind==='hit'||e.kind==='fall'?9:4;
       for(let i=0;i<n+(ring?1:0);i++){
@@ -237,12 +248,14 @@ export class Stage {
     this.updateActor(f.player,f.time);
     for(const e of f.foes)this.updateActor(e,f.time+e.id*.15);
     for(const [id,el] of this.people)if(id!==f.player.id&&!f.foes.some(e=>e.id===id))this.drop(id,el);
-    this.anchor.visible=this.thread.visible=!!f.spool;
+    this.anchor.visible=this.thread.visible=this.threadEdge.visible=!!f.spool;
     if(f.spool){
+      this.threadMat.color.set(f.spool.state==='crossed'?'#ffe593':'#baffdf');
       const a=f.spool,x=f.player.x,z=f.player.z,h=deckHeight(f.player)+.94;
       const ah=deckHeight(a)+.72;this.anchor.position.set(a.x,ah,a.z);this.anchor.rotation.set(1.08,this.clock*7,-.3);
       const dir=vector.set(a.x-x,ah-h,a.z-z),len=dir.length();
-      this.thread.position.set((x+a.x)/2,(h+ah)/2,(z+a.z)/2);this.thread.scale.set(.031,Math.max(.01,len),.031);this.thread.quaternion.setFromUnitVectors(normal,dir.normalize());
+      this.thread.position.set((x+a.x)/2,(h+ah)/2,(z+a.z)/2);this.thread.scale.set(.048,Math.max(.01,len),.048);this.thread.quaternion.setFromUnitVectors(normal,dir.normalize());
+      this.threadEdge.position.copy(this.thread.position);this.threadEdge.quaternion.copy(this.thread.quaternion);this.threadEdge.scale.set(.078,Math.max(.01,len),.078);
     }
     f.shots.forEach((s,i)=>{let o=this.shotMeshes[i];if(!o){o=new T.Mesh(this.dotGeo,this.shotMat);this.scene.add(o);this.shotMeshes.push(o);}o.visible=true;o.scale.set(.20,.17,.23);o.position.set(s.x,deckHeight(s)+.8,s.z);o.rotation.y=this.clock*6;});
     for(let i=f.shots.length;i<this.shotMeshes.length;i++)this.shotMeshes[i].visible=false;

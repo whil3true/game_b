@@ -1,6 +1,6 @@
 import { words, locationKeys,fmtTime,type Word } from './locale';
 import type { Options } from './storage';
-import { localEnemies,promptAt, type Run } from './simulation';
+import { armoured,crossBearing,localEnemies,promptAt, type Run } from './simulation';
 import { courts, bridges, bridgeOpen } from './world';
 
 export type Screen='title'|'play'|'pause'|'atlas'|'settings'|'confirm'|'reward'|'won'|'lost'|'guide';
@@ -34,12 +34,12 @@ export class UI{
       if(view==='title'){
         html='<div class="title-shade"></div><div class="top-tools">'+language+'</div><main class="title-page">'+brand+label('location')+'<h1>'+t.title1+'<br><i>'+t.title2+'</i></h1><p class="story">'+t.tagline+'</p><nav class="voyage-nav">'+(s.saved?button('continue',t.continue,true):'')+button('new',t.newRun,!s.saved)+'<div class="menu-links">'+button('settings',t.settings)+button('guide',t.guide)+'</div></nav></main><footer class="title-footer"><span>'+t.region+'</span><span>'+t.keyboard+'</span></footer>';
       }else if(view==='play'&&r){
-        html='<div class="hud-vignette"></div><aside class="vitals"><div class="vitals-seal">'+brand+'</div><div class="vitals-main"><div class="hud-row"><span>'+t.hp+'</span><b id="hp"></b></div><div class="meter"><i id="hpbar"></i></div><div class="res-line"><span id="pips"></span><small>'+t.charge+'</small></div></div></aside><aside class="bearing"><div class="hud-row"><span>'+t.objective+'</span><button data-act="atlas" class="key-link">'+key(t.tab)+' '+t.chart+'</button></div><strong id="objective"></strong><small id="court-name"></small></aside><div class="boss" hidden><div>'+t.regent+'</div><div class="meter"><i id="bossbar"></i></div></div><div id="interaction"></div><div id="entry"></div><div class="tutorial" id="tutorial"></div><div class="actions">'+(['cast','recall','dash','pulse'] as const).map((w,i)=>'<div class="skill" id="skill-'+w+'">'+icon(w)+'<div>'+key([t.mouse1,t.mouse2,t.space,'Q'][i])+'<span>'+t[w]+'</span></div></div>').join('')+'</div><button class="pause-key" data-act="pause">'+key(t.esc)+' '+t.pause+'</button><div class="damage-wash"></div>';
+        html='<div class="hud-vignette"></div><aside class="vitals"><div class="vitals-seal">'+brand+'</div><div class="vitals-main"><div class="hud-row"><span>'+t.hp+'</span><b id="hp"></b></div><div class="meter"><i id="hpbar"></i></div><div class="res-line"><span id="pips"></span><small>'+t.charge+'</small></div></div></aside><aside class="bearing"><div class="hud-row"><span>'+t.objective+'</span><button data-act="atlas" class="key-link">'+key(t.tab)+' '+t.chart+'</button></div><strong id="objective"></strong><small id="court-name"></small></aside><div class="boss" hidden><div>'+t.regent+'</div><div class="meter"><i id="bossbar"></i></div><small id="guard-state"></small></div><div id="thread-caption" hidden></div><div id="interaction"></div><div id="entry"></div><div class="tutorial" id="tutorial"></div><div class="actions">'+(['cast','recall','dash','pulse'] as const).map((w,i)=>'<div class="skill" id="skill-'+w+'">'+icon(w)+'<div>'+key([t.mouse1,t.mouse2,t.space,'Q'][i])+'<span>'+t[w]+'</span></div></div>').join('')+'</div><button class="pause-key" data-act="pause">'+key(t.esc)+' '+t.pause+'</button><div class="damage-wash"></div>';
       }else if(view==='settings'){
         const opt=s.options;
         html=panel(head(t.settings),'<div class="setting-row"><label>'+t.language+'</label>'+language+'</div><div class="setting-row"><label for="volume">'+t.volume+'</label><input id="volume" type="range" min="0" max="100" value="'+Math.round(opt.volume*100)+'"><output id="vol-num">'+Math.round(opt.volume*100)+'%</output></div><div class="setting-row"><label>'+t.sound+'</label>'+button('mute',opt.muted?t.off:t.on)+'</div><div class="setting-row"><label>'+t.quality+'</label><div class="seg">'+(['auto','low','medium','high'] as const).map(q=>'<button data-act="quality-'+q+'" aria-pressed="'+(q===opt.quality)+'">'+t[q]+'</button>').join('')+'</div></div><div class="setting-row"><label>'+t.shake+'</label>'+button('shake',opt.shake?t.on:t.off)+'</div><nav>'+button('back',t.back,true)+'</nav>');
       }else if(view==='guide'){
-        html=panel(head(t.guide,t.controls),'<p>'+t.aimText+'</p><div class="bindings">'+[[t.moves,'WASD / ↑↓←→'],[t.cast,t.mouse1+' / J'],[t.recall,t.mouse2+' / K'],[t.dash,t.space],[t.pulse,'Q'],[t.tune,'E'],[t.chart,t.tab]].map(([a,b])=>'<div><span>'+a+'</span>'+key(b)+'</div>').join('')+'</div><p class="small">'+t.keyText+'</p><nav>'+button('back',t.back,true)+'</nav>');
+        html=panel(head(t.guide,t.controls),'<p>'+t.aimText+'</p><div class="bindings">'+[[t.moves,'WASD / ↑↓←→'],[t.cast,t.mouse1+' / J'],[t.recall,t.mouse2+' / K'],[t.dash,t.space],[t.pulse,'Q'],[t.tune,'E'],[t.chart,t.tab]].map(([a,b])=>'<div><span>'+a+'</span>'+key(b)+'</div>').join('')+'</div><p class="small">'+t.keyText+' '+t.crossHint+'</p><nav>'+button('back',t.back,true)+'</nav>');
       }else if(view==='pause'){
         html=panel(head(t.paused,r?t[locationKeys[r.area]]:t.location),'<p class="small">'+(s.storageWarning?t[s.storageWarning]:t.statusSaved)+'</p><nav class="pause-nav">'+button('resume',t.resume,true)+button('atlas',t.atlas)+button('settings',t.settings)+button('guide',t.guide)+button('title',t.main)+'</nav>');
       }else if(view==='confirm'){
@@ -68,6 +68,7 @@ export class UI{
       let hint:Word|null=null;
       if(r.player.casts===0&&r.time<28)hint='hintMove';
       else if(r.player.returns===0&&r.time<34&&r.player.casts>0)hint='hintRecall';
+      else if((foes.some(e=>armoured(e))||r.area===0&&r.spindle&&foes.length>0)&&!(r.crossings||0))hint='crossHint';
       else if(r.player.charge===3&&r.time<54)hint='hintCharge';
       else if(foes.length===0&&!r.tuned.includes(r.area))hint='hintTune';
       else if(r.tuned.length===1&&r.area===0)hint='hintBridge';
@@ -76,7 +77,9 @@ export class UI{
       document.getElementById('skill-recall')!.classList.toggle('dim',!r.spindle);document.getElementById('skill-cast')!.classList.toggle('dim',!!r.spindle);
       document.getElementById('skill-dash')!.classList.toggle('dim',r.player.dashCd>0);document.getElementById('skill-pulse')!.classList.toggle('dim',r.player.charge<3);
       const boss=foes.find(v=>v.kind==='regent'),bar=this.root.querySelector<HTMLElement>('.boss')!;bar.hidden=!boss;
-      if(boss)document.getElementById('bossbar')!.style.width=100*boss.hp/boss.max+'%';
+      if(boss){document.getElementById('bossbar')!.style.width=100*boss.hp/boss.max+'%';set('guard-state',t[armoured(boss)?'armour':'unarmoured']);}
+      const ct=document.getElementById('thread-caption')!,sp=r.spindle;ct.hidden=!sp;
+      if(sp){const cross=crossBearing(r);ct.classList.toggle('crossed',cross);set('thread-caption',t[cross?'cross':sp.mode==='anchored'?'anchored':sp.mode==='out'?'outbound':'returning']);}
       const flash=this.root.querySelector<HTMLElement>('.damage-wash')!;flash.style.opacity=String(r.player.hurt*.67);
     }
   }

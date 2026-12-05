@@ -17,8 +17,6 @@ for(const [pkg,name,weight] of [['cormorant-garamond','Cormorant',600],['ibm-ple
   }
 }
 await writeFile(out+'/fonts.css',fontCSS);
-await cp('node_modules/three/LICENSE',out+'/licenses/three.txt');
-for(const pkg of ['cormorant-garamond','ibm-plex-mono'])await cp('node_modules/@fontsource/'+pkg+'/LICENSE',out+'/licenses/'+pkg+'.txt');
 const result=await build({entryPoints:['src/main.ts'],bundle:true,format:'esm',target:'es2022',minify:true,legalComments:'eof',outfile:out+'/game.js',metafile:true});
 await mkdir('artifacts',{recursive:true});await writeFile('artifacts/bundle-inputs.json',JSON.stringify(result.metafile,null,2));
 await writeFile(out+'/.nojekyll','');

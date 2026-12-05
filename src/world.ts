@@ -52,6 +52,9 @@ for(const c of courts)for(const [x,z,r,angle] of courtArches[c.id])for(const sid
 for(const [id,x,z,r] of [[0,7.82,.54,.35],[0,2.15,-9.6,2.32],[1,-8.95,-2.4,2],[2,1.7,-6.24,.45],[2,7.52,-1.92,.34],[3,2.85,-9.32,2.48]]){
   cover.push({x:courts[id].x+x,z:courts[id].z+z,r});
 }
+for(const [id,x,z,angle,n,step,r] of [[1,-.7,-7.66,.08,5,.83,.43],[1,-8,2.60,.98,5,.83,.43],[3,-4.45,-7.94,.34,9,.55,.36],[3,6.46,-5.62,-.80,9,.55,.36],[2,5.73,-4.58,-.52,2,3.44,.36],[2,7.61,2.72,1.18,2,3.44,.36]]){
+  for(let i=0;i<n;i++){const dx=(i-(n-1)/2)*step;cover.push({x:courts[id].x+x+Math.cos(angle)*dx,z:courts[id].z+z-Math.sin(angle)*dx,r});}
+}
 export function inside(c:Court,p:Vec,pad=0){return Math.hypot((p.x-c.x)/(c.rx-pad),(p.z-c.z)/(c.rz-pad))<=.989;}
 export function courtAt(p:Vec){return courts.find(c=>inside(c,p));}
 export function deckHeight(p:Vec){

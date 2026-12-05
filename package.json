@@ -13,8 +13,8 @@
     "build": "node scripts/build.mjs",
     "verify:dist": "node scripts/verify.mjs",
     "serve": "node scripts/serve.mjs",
-    "smoke": "node scripts/smoke.mjs",
-    "benchmark": "node scripts/benchmark.mjs",
+    "smoke": "node --import=tsx scripts/smoke.mjs",
+    "benchmark": "node --import=tsx scripts/benchmark.mjs",
     "zip": "python3 scripts/package.py",
     "art:bake": "npm run build && node scripts/bake.mjs"
   },

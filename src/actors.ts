@@ -3,7 +3,7 @@ import { palette as C, sculpt, type Clay, type P } from './mesh';
 import { TAU } from './world';
 
 export type Species='keeper'|'skitter'|'ray'|'bell'|'regent';
-export type Pose={ stride:number; moving:number; action:number; wind:number; hurt:number; dead:number; dash:number; time:number };
+export type Pose={ stride:number; moving:number; action:number; wind:number; hurt:number; dead:number; dash:number; opened?:boolean; time:number };
 type Joint={mesh:T.Mesh; role:string; side:number; phase:number; home:P};
 export class Puppet {
   root=new T.Group();
@@ -108,17 +108,26 @@ export class Puppet {
   private regent(){
     this.part('body',[0,.68,0],p=>{
       p.profile(0,0,0,[[0,.54,.67],[.42,.96,.93],[.86,.89,.86],[1.29,.62,.72],[1.60,.32,.41]],12,[C.wine,C.deep,C.copper,C.pale]);
-      // A radial nacre shell, built from fluted overlapping chambers.
-      p.at([0,1.44,-.16],[.15,.05,-.08],[1,1,.65],()=>{
-        for(let i=0;i<18;i++){
-          const a=i/18*TAU,r=.19+.99*i/17;
-          p.at([Math.cos(a)*r,Math.sin(a)*r,0],[0,0,a],[1,1,1],()=>p.profile(0,0,0,[[-.23,.17,.31],[-.13,.36,.43],[.14,.36,.44],[.26,.12,.31]],7,[C.bronze,i%4===0?C.teal:C.pale,C.edge]));
-        }
-        p.hoop(0,.02,0,1.14,.067,C.brass,[Math.PI/2,0,0],48);
-      });
       p.profile(0,.28,.66,[[0,.32,.29],[.23,.47,.30],[.39,.38,.26],[.49,.20,.17]],9,[C.bronze,C.deep,C.cream]);
       p.box(0,.53,.935,.42,.09,.06,C.lamp);
     });
+    for(const side of [-1,1])this.part('shell',[0,2.13,-.17],p=>{
+      p.at([0,0,0],[.15,.05,-.08],[1,1,.65],()=>{
+        for(let i=0;i<24;i++){
+          const a=i/24*TAU,r=.19+1.00*i/23;
+          if((Math.cos(a)<0?-1:1)!==side)continue;
+          p.at([Math.cos(a)*r,Math.sin(a)*r,0],[0,0,a],[1,1,1],()=>{
+            p.profile(0,0,0,[[-.20,.14,.29],[-.12,.33,.41],[.12,.32,.43],[.23,.10,.27]],10,[C.brass,i%5===0?'#99bdb1':i%3===0?'#c4b5c5':'#e6d9bb',C.cream]);
+            p.beam([.05,-.11,.41],[.055,.15,.41],.027,.018,C.edge,5);
+          });
+        }
+      });
+    },side);
+    const heart=this.part('heart',[0,2.04,.15],p=>{
+      p.profile(0,0,0,[[-.57,.035,.035],[-.18,.31,.29],[.16,.33,.30],[.49,.12,.14],[.64,.015,.015]],9,['#578e9a','#81e6d5','#d8fae8','#efc69f']);
+      p.hoop(0,0,0,.49,.038,C.edge,[.53,.1,.76],30);
+    });
+    heart.material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
     for(const d of [-1,1])for(let i=0;i<3;i++){
       this.part('claw',[d*.63,.86,-.56+i*.46],p=>{
         p.beam([0,0,0],[d*.55,.27,.17],.18,.15,C.bronze);
@@ -141,6 +150,10 @@ export class Puppet {
       if(j.role==='wing'){o.rotation.z=s*(Math.sin(v.time*4.3)*.26+v.wind*.41);o.position.y+=Math.sin(v.time*3)*.11;}
       if(j.role==='float')o.position.y+=Math.sin(v.time*3)*.11;
       if(j.role==='halo')o.rotation.y=v.time*.58;
+      if(j.role==='shell'){const target=v.opened?1:0;const openness=j.mesh.userData.open??target;
+        const open=openness+(target-openness)*.37;j.mesh.userData.open=open;o.position.x=j.home[0]+s*(open*.47);o.rotation.z=s*(-open*.41);}
+      if(j.role==='heart'){o.rotation.y=v.time*(v.opened?2.45:.61);o.scale.setScalar(v.opened?1.18:.38);}
+
       if(j.role==='body')o.rotation.x=v.wind*-.18+v.action*.16+v.dash*.36;
       o.position.z=j.home[2]-v.hurt*.07;
     }

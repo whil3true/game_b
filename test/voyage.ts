@@ -1,5 +1,5 @@
 import { createRun, tick, choose, localEnemies, promptAt, stepTime, type Run, type Input } from '../src/simulation';
-import { courts, stations, dist, walkable, type Vec } from '../src/world';
+import { stations, dist, walkable, type Vec } from '../src/world';
 type Style='weave'|'chime'|'direct';
 const cell=.65;
 const directions=[[1,0],[-1,0],[0,1],[0,-1],[-1,-1],[-1,1],[1,-1],[1,1]];
@@ -62,14 +62,15 @@ export function voyage(seed:number,style:Style,east=false,sample=false){
       keep('reward');const pick=(style==='chime'?['echo','fork','range']:style==='weave'?['wake','mend','snare']:['range','fork','snare']).find(k=>r.choices.includes(k as typeof r.choices[number]));
       choose(r,pick as typeof r.choices[number]||r.choices[0]);continue;
     }
-    const input=pilot.input(r),events=tick(r,input,stepTime);
+    const input=pilot.input(r);if(input.pulse)keep('chime');const events=tick(r,input,stepTime);
     if(r.spindle?.mode==='anchored'&&localEnemies(r).length)keep('line');
     if(events.some(e=>e.kind==='hit')&&r.spindle)keep('impact');
-    if(r.area===1&&localEnemies(r).length>1)keep('archive');
-    if(r.area===2&&localEnemies(r).length>1)keep('orchard');
+    if(r.area===1&&localEnemies(r).length>1)keep('archiveFight');
+    if(r.area===1&&promptAt(r)==='tune')keep('archive');
+    if(r.area===2&&localEnemies(r).length>1)keep('orchardFight');
+    if(r.area===2&&promptAt(r)==='tune')keep('orchard');
     if(r.area===3&&localEnemies(r).length){keep('boss');if(localEnemies(r)[0].wind>.72)keep('warning');if(localEnemies(r)[0].hp<125)keep('second');}
     if(r.area===3&&promptAt(r)==='tune')keep('finish');
   }
   return {r,samples};
 }
-export function readyToTune(r:Run){return r.area===3&&r.enemies.every(e=>e.home!==3||!e.hp)&&dist(r.player,stations[3])<2.35&&courts[3].id===3;}

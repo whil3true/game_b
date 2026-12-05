@@ -18,7 +18,7 @@ const newSeed=()=>seedArg&&/^[0-9]{1,10}$/.test(seedArg)?Number(seedArg)>>>0:cry
 let pressed:Input={x:0,z:0},cursor:Vec|null=null;
 const keys=new Set<string>();
 let accum=0,last=0,displayTime=0,uiClock=0,saveClock=0,steps=0,walkClock=0,freeze=0,foreground=true;
-const stats:{ms:number[];draws:number;triangles:number;renderer:string;loadMs:number;frames:number}={ms:[],draws:0,triangles:0,renderer:'',loadMs:0,frames:0};
+const stats={ms:[] as number[],activeMs:[] as number[],cpuMs:[] as number[],draws:0,triangles:0,maxDraws:0,maxTriangles:0,renderer:'',loadMs:0,frames:0};
 const diagnostic=query.has('diagnostics');
 function clearInput(){keys.clear();pressed={x:0,z:0};accum=0;freeze=0;}
 function save(){if(run){ledger.save(run);saved=run.phase==='won'||run.phase==='lost'?null:run;}}
@@ -58,7 +58,8 @@ function pauseForBlur(){
 window.addEventListener('blur',pauseForBlur);
 window.addEventListener('focus',()=>{foreground=true;last=performance.now();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForBlur();else{foreground=true;last=performance.now();}});
-window.addEventListener('pagehide',()=>{if(run)save();});
+function inTitle(){return screen==='title'||((screen==='settings'||screen==='guide'||screen==='confirm')&&backTo==='title');}
+window.addEventListener('pagehide',()=>{if(run&&!inTitle())save();});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('pointermove',e=>{cursor={x:e.clientX,z:e.clientY};});
 canvas.addEventListener('pointerdown',e=>{
@@ -92,10 +93,11 @@ function direction(){
 const hero:ViewActor={x:.54,z:12.1,kind:'keeper',id:0,facing:.63,stride:0,moving:0,action:0,wind:0,hurt:0,dead:0,dash:0,marked:false};
 const titleFrame:ViewFrame={player:hero,foes:[{...hero,id:4,kind:'skitter',x:3.24,z:9.3,facing:-1.35}],spool:null,warnings:[],shots:[],tuned:[],time:0};
 function animate(now:number){
+  const cpuStart=performance.now();const playing=screen==='play';
   const elapsed=last?Math.max(0,(now-last)/1000):0;last=now;
   const dt=Math.min(.18,elapsed);displayTime+=dt;
   if(!foreground){requestAnimationFrame(animate);return;}
-  const menu=screen==='title'||((screen==='settings'||screen==='guide'||screen==='confirm')&&backTo==='title');
+  const menu=inTitle();
   if(run&&screen==='play'){
     accum+=dt;const out:Effect[]=[],move=direction();const oldArea=run.area;
     while(accum>=stepTime&&run.phase==='play'){
@@ -121,7 +123,9 @@ function animate(now:number){
   sound.update(menu,screen==='play',!!run&&localEnemies(run).length>0,dt);
   uiClock+=dt;if(uiClock>.085||!stats.frames){updateUI();uiClock=0;}
   stats.frames++;if(!stats.loadMs){stats.loadMs=performance.now();document.body.dataset.ready='true';}
-  if(diagnostic){if(elapsed>0){stats.ms.push(elapsed*1000);if(stats.ms.length>9000)stats.ms.shift();}stats.draws=stage.renderer.info.render.calls;stats.triangles=stage.renderer.info.render.triangles;}
+  if(diagnostic){if(elapsed>0){stats.ms.push(elapsed*1000);if(stats.ms.length>9000)stats.ms.shift();}stats.draws=stage.renderer.info.render.calls;stats.triangles=stage.renderer.info.render.triangles;
+    if(playing&&elapsed>0){stats.activeMs.push(elapsed*1000);stats.cpuMs.push(performance.now()-cpuStart);stats.maxDraws=Math.max(stats.maxDraws,stats.draws);stats.maxTriangles=Math.max(stats.maxTriangles,stats.triangles);if(stats.activeMs.length>12000){stats.activeMs.shift();stats.cpuMs.shift();}}
+  }
   requestAnimationFrame(animate);
 }
 try{
@@ -131,7 +135,7 @@ try{
     const gl=stage.renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info');stats.renderer=info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
     Object.defineProperty(window,'tideglassReadout',{value:()=>({run:run?structuredClone(run):null,screen,steps,stats:structuredClone(stats),cursor,
       actors:run?run.enemies.filter(e=>e.hp>0).map(e=>({id:e.id,...stage.project(e,.72)})):[],playerScreen:run?stage.project(run.player,.7):null,
-      places:courts.map(c=>stage.project(c,.2)),memory:stage.renderer.info.memory,drawing:[stage.canvas.width,stage.canvas.height]})});
+      places:courts.map(c=>stage.project(c,.2)),memory:{...stage.renderer.info.memory,heap:(performance as Performance & {memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize??null},drawing:[stage.canvas.width,stage.canvas.height]})});
   }
   updateUI();requestAnimationFrame(animate);
 }catch(e){console.error(e);root.innerHTML='<div class="error-card">'+words(options.lang).webgl+'</div>';}

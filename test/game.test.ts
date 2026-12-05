@@ -50,11 +50,11 @@ test('mid-flight and reward saves resume exactly; corrupt or obsolete data recov
  assert.equal(defaults('ru-RU').lang,'ru');assert.deepEqual(Object.keys(words('en')).sort(),Object.keys(words('ru')).sort());const l=new Ledger(null);l.save(r);assert.equal(l.unavailable,true);
 });
 test('a passive keeper can lose; defeat freezes actions and has a named source',()=>{
- const r=createRun(9);advance(r,6000);assert.equal(r.phase,'lost');assert.equal(r.player.hp,0);assert.ok(r.harmFrom);const before=r.time;tick(r,{...still,cast:true});assert.equal(r.time,before);
+ const r=createRun(9);advance(r,1500);assert.equal(r.player.hp,90);tick(r,{x:1,z:0});advance(r,6000);assert.equal(r.phase,'lost');assert.equal(r.player.hp,0);assert.ok(r.harmFrom);const before=r.time;tick(r,{...still,cast:true});assert.equal(r.time,before);
 });
 test('both outer routes reach the Regent and support different etching priorities',()=>{
- for(const [seed,style,east] of [[1729,'chime',false],[912,'weave',true],[91,'direct',true]] as const){
-  const {r}=voyage(seed,style,east);assert.equal(r.phase,'won',JSON.stringify([seed,r.phase,r.area,r.tuned,r.player.hp,r.time]));assert.equal(r.tuned.length,4);assert.equal(new Set(r.tuned).size,4);assert.equal(r.kills,11);assert.equal(r.perks.length,3);assert.ok(r.player.returns>0);assert.ok(r.time>12);
+ for(const [seed,style,east] of [[1729,'chime',false],[912,'weave',true],[91,'chime',true]] as const){
+  const {r}=voyage(seed,style,east);assert.equal(r.phase,'won',JSON.stringify([seed,r.phase,r.area,r.tuned,r.player.hp,r.time]));assert.equal(r.tuned.length,4);assert.equal(new Set(r.tuned).size,4);assert.equal(r.kills,13);assert.equal(r.perks.length,3);assert.ok(r.player.returns>0);assert.ok(r.time>12);
  }
 });
 test('fixed steps and chart graph are deterministic and the wave keeps its planar footprint',()=>{

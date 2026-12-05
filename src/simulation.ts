@@ -10,28 +10,28 @@ type Attack='lunge'|'bolt'|'slam'|'fan';
 type EnemyMode='hunt'|'tell'|'strike'|'rest'|'down';
 export type Enemy=ViewActor & {
   kind:Form; home:number; hp:number; max:number; mode:EnemyMode; timer:number; duration:number; attack:Attack;
-  aim:number; cycle:number; hit:boolean; slow:number; mark:number; stun:number;
+  aim:number; cycle:number; hit:boolean; slow:number; mark:number; stun:number; open?:number;
 };
-type Spindle=Vec & {mode:'out'|'anchored'|'back';vx:number;vz:number;left:number;age:number;hit:number[];snared:number[];returned:number[];marks:number};
+type Spindle=Vec & {mode:'out'|'anchored'|'back';vx:number;vz:number;left:number;age:number;hit:number[];snared:number[];returned:number[];marks:number;ox?:number;oz?:number;crossed?:boolean};
 type Shot=Vec & {vx:number;vz:number;life:number;damage:number};
 type Wave=Vec & {r:number;max:number;hit:boolean;speed:number;damage:number};
 export type Player=ViewActor & {hp:number;max:number;charge:number;immune:number;dashLeft:number;dashCd:number;dx:number;dz:number;castCd:number; casts:number;returns:number};
 export type Run={
   version:1; seed:number;time:number; phase:'play'|'reward'|'won'|'lost';player:Player;enemies:Enemy[];
   visited:number[];tuned:number[];usedWells:number[];perks:Etching[];choices:Etching[];kills:number;
-  spindle:Spindle|null;shots:Shot[];waves:Wave[];area:number;harmFrom:Form|null;
+  spindle:Spindle|null;shots:Shot[];waves:Wave[];area:number;harmFrom:Form|null;chorus?:boolean;crossings?:number;openingAt?:number|null;
 };
 export type Input={x:number;z:number;aim?:Vec;cast?:boolean;recall?:boolean;dash?:boolean;pulse?:boolean;use?:boolean};
 export const still:Input={x:0,z:0};
 const baseActor={facing:0,stride:0,moving:0,action:0,wind:0,hurt:0,dead:0,dash:0,marked:false};
 export function createRun(seed:number):Run{
   const player:Player={...baseActor,id:0,kind:'keeper',x:.4,z:14.03,facing:Math.PI,hp:90,max:90,charge:0,immune:0,dashLeft:0,dashCd:0,dx:0,dz:-1,castCd:0,casts:0,returns:0};
-  const r:Run={version:1,seed:seed>>>0,time:0,phase:'play',player,enemies:[],visited:[],tuned:[],usedWells:[],perks:[],choices:[],kills:0,spindle:null,shots:[],waves:[],area:0,harmFrom:null};
+  const r:Run={version:1,seed:seed>>>0,time:0,phase:'play',player,openingAt:null,enemies:[],visited:[],tuned:[],usedWells:[],perks:[],choices:[],kills:0,spindle:null,shots:[],waves:[],area:0,harmFrom:null};
   enter(r,0);return r;
 }
 const stats:Record<Form,{hp:number;speed:number;radius:number;damage:number}>={
   skitter:{hp:30,speed:2.4,radius:.48,damage:12},ray:{hp:36,speed:2.05,radius:.44,damage:10},
-  bell:{hp:66,speed:1.55,radius:.53,damage:18},regent:{hp:255,speed:1.68,radius:.83,damage:19}
+  bell:{hp:66,speed:1.55,radius:.53,damage:18},regent:{hp:285,speed:2.1,radius:.83,damage:19}
 };
 export function enter(r:Run,id:number){
   r.area=id;if(r.visited.includes(id))return;r.visited.push(id);
@@ -48,6 +48,11 @@ export function enter(r:Run,id:number){
     r.enemies.push({...baseActor,...pos,id:id*16+i+1,kind,home:id,hp,max:hp,mode:'hunt',timer:1.20+i*.43,duration:1,attack:'lunge',aim:0,cycle:0,hit:false,slow:0,mark:0,stun:0,facing:Math.atan2(r.player.x-pos.x,r.player.z-pos.z)});
   }
 }
+export function crossBearing(r:Run){
+  const s=r.spindle;if(!s)return false;
+  return !!s.crossed||Math.abs((r.player.x-(s.ox??r.player.x))*s.vz-(r.player.z-(s.oz??r.player.z))*s.vx)>=1.18;
+}
+export function armoured(e:Enemy){return (e.kind==='regent'||e.kind==='bell')&&!(e.open&&e.open>0)&&e.mode!=='rest';}
 function has(r:Run,p:Etching){return r.perks.includes(p);}
 function event(out:Effect[],kind:Effect['kind'],p:Vec,n?:number){out.push({kind,x:p.x,z:p.z,n});}
 export function localEnemies(r:Run){return r.enemies.filter(e=>e.home===r.area&&e.hp>0);}
@@ -95,12 +100,12 @@ export function cast(r:Run,aim:Vec|undefined,out:Effect[]){
   const a=aim||nearest(r),dd=dist(p,a),angle=dd<.15?p.facing:Math.atan2(a.x-p.x,a.z-p.z);
   p.facing=angle;p.action=1;p.castCd=.16;p.casts++;
   const length=clamp(dd+1.05,3.8,has(r,'range')?14:10);
-  r.spindle={x:p.x,z:p.z,mode:'out',vx:Math.sin(angle),vz:Math.cos(angle),left:length,age:0,hit:[],snared:[],returned:[],marks:0};
+  r.spindle={x:p.x,z:p.z,mode:'out',vx:Math.sin(angle),vz:Math.cos(angle),left:length,age:0,hit:[],snared:[],returned:[],marks:0,ox:p.x,oz:p.z,crossed:false};
   event(out,'cast',p);
 }
 function recall(r:Run,out:Effect[]){
   const s=r.spindle;if(!s||s.mode==='back')return;
-  s.mode='back';s.age=0;r.player.action=.83;event(out,'catch',s);
+  s.crossed=crossBearing(r);s.mode='back';s.age=0;r.player.action=.83;event(out,'catch',s);
 }
 function updateSpindle(r:Run,dt:number,out:Effect[]){
   const s=r.spindle,p=r.player;if(!s)return;
@@ -110,7 +115,7 @@ function updateSpindle(r:Run,dt:number,out:Effect[]){
     s.x+=s.vx*length;s.z+=s.vz*length;s.left-=length;
     for(const e of r.enemies){
       if(e.hp<=0||s.hit.includes(e.id)||dist(e,linePoint(e,before,s))>stats[e.kind].radius+.24)continue;
-      s.hit.push(e.id);e.mark=5;hurtFoe(r,e,12,out,.07);
+      s.hit.push(e.id);e.mark=5;hurtFoe(r,e,armoured(e)?3:12,out,.07);
     }
     if(s.left<=.001){s.mode='anchored';s.age=0;}
   }else if(s.mode==='anchored'){
@@ -127,8 +132,12 @@ function updateSpindle(r:Run,dt:number,out:Effect[]){
     for(const e of r.enemies){
       if(e.hp<=0||s.returned.includes(e.id)||dist(e,linePoint(e,before,s))>stats[e.kind].radius+.35)continue;
       s.returned.push(e.id);const resonant=e.mark>0;
-      if(resonant){e.mark=0;s.marks++;p.charge=Math.min(3,p.charge+1);p.returns++;}
-      hurtFoe(r,e,resonant?(has(r,'range')?31:26):14,out,.19);
+      const across=resonant&&s.crossed;
+      const guarded=armoured(e);
+      if(resonant){e.mark=0;s.marks++;p.charge=Math.min(3,p.charge+(across?2:guarded?0:1));p.returns++;}
+      if(across){e.open=2.1;r.crossings=(r.crossings||0)+1;event(out,'break',e);}
+      const damage=across?39:guarded?5:resonant?26:14;
+      hurtFoe(r,e,damage+(resonant&&has(r,'range')?5:0),out,across?.29:.12);
       if(resonant&&has(r,'fork'))for(const other of r.enemies)if(other!==e&&other.hp>0&&dist(e,other)<2.9)hurtFoe(r,other,11,out,.10);
     }
     if(dd<=length+.045){
@@ -167,6 +176,16 @@ function begin(e:Enemy,a:Attack,aim:number){
   e.duration=a==='slam'?(e.kind==='regent'?1.04:.90):a==='lunge'?(e.kind==='regent'?.84:.64):.88;
   e.timer=e.duration;
 }
+function callChorus(r:Run,out:Effect[]){
+  const boss=r.enemies.find(v=>v.kind==='regent'&&v.hp>0);
+  if(!boss||r.chorus||boss.hp>boss.max*.52)return;
+  r.chorus=true;boss.open=1.2;event(out,'tune',boss);
+  const c=courts[3];
+  for(let i=0;i<2;i++){
+    const kind=i===0?'ray':'skitter',hp=stats[kind].hp;
+    r.enemies.push({...boss,...baseActor,x:c.x+(i===0?-3.8:3.9),z:c.z-2.8,id:54+i,kind,hp,max:hp,mode:'hunt',attack:kind==='ray'?'bolt':'lunge',timer:1.3+i*.3,duration:1,hit:false,cycle:0,mark:0,stun:0,slow:0,open:0});
+  }
+}
 const slamRadius=(e:Enemy)=>e.kind==='regent'?(e.hp<e.max*.52?6.25:5.25):3.55;
 function release(r:Run,e:Enemy,out:Effect[]){
   e.wind=0;e.action=1;event(out,'shot',e);
@@ -179,12 +198,13 @@ function release(r:Run,e:Enemy,out:Effect[]){
       r.shots.push({x:e.x+.48*Math.sin(a),z:e.z+.48*Math.cos(a),vx:Math.sin(a)*v,vz:Math.cos(a)*v,life:2.3,damage:stats[e.kind].damage});
     }
   }
-  e.mode='rest';e.timer=e.kind==='regent'?.67:.93;
+  e.mode='rest';e.timer=e.kind==='regent'?(e.attack==='slam'?1.25:.43):.93;
 }
 function enemyTick(r:Run,e:Enemy,dt:number,out:Effect[]){
-  e.hurt=Math.max(0,e.hurt-dt*4.8);e.action=Math.max(0,e.action-dt*3.6);e.mark=Math.max(0,e.mark-dt);e.slow=Math.max(0,e.slow-dt);e.marked=e.mark>0;e.moving=0;
+  e.open=Math.max(0,(e.open||0)-dt);e.hurt=Math.max(0,e.hurt-dt*4.8);e.action=Math.max(0,e.action-dt*3.6);e.mark=Math.max(0,e.mark-dt);e.slow=Math.max(0,e.slow-dt);e.marked=e.mark>0;e.moving=0;
   if(e.mode==='down'){e.timer-=dt;e.dead=clamp(1-e.timer/.47,0,1);return;}
-  if(!inside(courts[e.home],r.player,-.7)){e.wind=0;e.mode='hunt';e.timer=Math.max(.35,e.timer);return;}
+  if(e.home===0&&(r.openingAt===null||e.id===2&&!r.player.returns&&r.time-(r.openingAt??0)<5.5)){e.wind=0;return;}
+  if(!inside(courts[e.home],r.player,-3.3)){e.wind=0;e.mode='hunt';e.timer=Math.max(.35,e.timer);return;}
   if(e.stun>0){e.stun-=dt;return;}
   const p=r.player,range=dist(e,p),heading=Math.atan2(p.x-e.x,p.z-e.z),st=stats[e.kind];
   e.timer-=dt;if(e.mode==='tell'){e.wind=clamp(1-e.timer/e.duration,0,1);if(e.timer<=0)release(r,e,out);return;}
@@ -199,6 +219,7 @@ function enemyTick(r:Run,e:Enemy,dt:number,out:Effect[]){
   }
   if(e.mode==='rest'){if(e.timer<=0){e.mode='hunt';e.timer=.34;}return;}
   let attack:Attack='lunge',threshold=3.0,move=heading;
+  if(e.kind==='skitter'&&range>2.8&&r.enemies.some(b=>b!==e&&b.hp>0&&b.home===e.home&&dist(b,e)<1.9))move+=e.id%2===0?.37:-.37;
   if(e.kind==='ray'){attack='bolt';threshold=8.5;move=range<4.2?heading+Math.PI:range<6.4?heading+(e.id%2?1.52:-1.52):heading;}
   if(e.kind==='bell'){attack='slam';threshold=2.83;}
   if(e.kind==='regent'){
@@ -228,6 +249,7 @@ function hazards(r:Run,dt:number,out:Effect[]){
 export function tick(r:Run,input:Input,dt=stepTime,out:Effect[]=[]){
   if(r.phase!=='play')return out;
   r.time+=dt;const p=r.player;
+  if(r.openingAt===null&&(input.x||input.z||input.cast||input.dash||input.pulse))r.openingAt=r.time;
   p.dashCd=Math.max(0,p.dashCd-dt);p.castCd=Math.max(0,p.castCd-dt);p.immune=Math.max(0,p.immune-dt);
   p.action=Math.max(0,p.action-dt*3.4);p.hurt=Math.max(0,p.hurt-dt*4);p.dashLeft=Math.max(0,p.dashLeft-dt);
   if(input.cast)cast(r,input.aim,out);if(input.recall)recall(r,out);if(input.dash)dash(r,input.x,input.z,out);if(input.pulse)pulse(r,out);
@@ -237,11 +259,11 @@ export function tick(r:Run,input:Input,dt=stepTime,out:Effect[]=[]){
   p.moving=length>.05||dashing?1:0;p.dash=dashing?1:0;p.stride+=dt*(dashing?19:11.2)*p.moving;
   if(p.moving&&p.action<.43)p.facing=Math.atan2(x,z);
   const entered=courts.find(c=>inside(c,p,.42));if(entered&&entered.id!==r.area)enter(r,entered.id);
-  updateSpindle(r,dt,out);
+  updateSpindle(r,dt,out);callChorus(r,out);
   for(const e of r.enemies)enemyTick(r,e,dt,out);
   // Local separation keeps individual tell silhouettes visible.
   for(let i=0;i<r.enemies.length;i++){const a=r.enemies[i];if(a.hp<=0||a.mode!=='hunt')continue;
-    for(let j=0;j<i;j++){const b=r.enemies[j];if(b.hp<=0||a.home!==b.home)continue;const d=dist(a,b),min=(stats[a.kind].radius+stats[b.kind].radius)*.89;
+    for(let j=0;j<i;j++){const b=r.enemies[j];if(b.hp<=0||a.home!==b.home)continue;const d=dist(a,b),min=(stats[a.kind].radius+stats[b.kind].radius)*1.22;
       if(d<min&&d>0){const k=(min-d)*.27/d;moveOnDeck(a,(a.x-b.x)*k,(a.z-b.z)*k,r.tuned,stats[a.kind].radius*.66);}
     }
   }
@@ -257,5 +279,5 @@ export function frame(r:Run):ViewFrame{
     const offsets=e.attack==='fan'?[-.56,-.28,0,.28,.56]:[0];
     for(const off of offsets)warnings.push({x:e.x,z:e.z,kind:slam?'disc':'lane',size:slam?slamRadius(e):len,angle:e.aim+off,progress:e.wind});
   }
-  return {player:r.player,foes:r.enemies,spool:r.spindle?{...r.spindle,state:r.spindle.mode}:null,warnings,shots:r.shots,tuned:r.tuned,time:r.time};
+  return {player:r.player,foes:r.enemies.map(e=>e.kind==='regent'?{...e,opened:!armoured(e)}:e),spool:r.spindle?{...r.spindle,state:crossBearing(r)?'crossed':r.spindle.mode}:null,warnings,shots:r.shots,tuned:r.tuned,time:r.time};
 }

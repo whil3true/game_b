@@ -12,7 +12,7 @@ export const palette = {
   navy:'#1d3644', ink:'#172e37', wine:'#873e39', red:'#d75f43', orange:'#f18149', cream:'#f1e4be', mint:'#9be7cf', danger:'#f17355'
 };
 const metals=new Set<string>([palette.brass,palette.bronze,palette.edge,palette.copper,palette.teal]);
-const shells=new Set<string>([palette.cream,palette.mint,palette.lamp]);
+const shells=new Set<string>([palette.cream,palette.mint,palette.lamp,'#e6d9bb','#99bdb1','#c4b5c5']);
 function color(s:string) { let c=colorCache.get(s);if(!c){c=new T.Color(s);colorCache.set(s,c);}return c; }
 export class Clay {
   private positions:number[]=[];
