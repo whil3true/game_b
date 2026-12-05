@@ -110,7 +110,7 @@ export class Stage {
     this.detail=detail;
     this.renderer=new T.WebGLRenderer({canvas,antialias:baking||this.nativeAA(),alpha:true,powerPreference:'high-performance'});
     const gl=this.renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info');
-    this.software=!!info&&/swiftshader|llvmpipe|software/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+    this.software=!!info&&/swiftshader|llvmpipe|lavapipe|software|basic render driver|\bwarp\b/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
     this.renderer.outputColorSpace=T.SRGBColorSpace;
     this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=T.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate=false;this.renderer.shadowMap.needsUpdate=true;
@@ -162,7 +162,7 @@ export class Stage {
     const probe=document.createElement('canvas').getContext('webgl2',{powerPreference:'high-performance'});
     if(!probe)return true;
     const info=probe.getExtension('WEBGL_debug_renderer_info');
-    const software=!!info&&/swiftshader|llvmpipe|software/i.test(probe.getParameter(info.UNMASKED_RENDERER_WEBGL));
+    const software=!!info&&/swiftshader|llvmpipe|lavapipe|software|basic render driver|\bwarp\b/i.test(probe.getParameter(info.UNMASKED_RENDERER_WEBGL));
     probe.getExtension('WEBGL_lose_context')?.loseContext();return !software;
   }
   resize(){

@@ -33,4 +33,10 @@ try{
  await restore(p,s.base,f.nearLoss);await p.locator('body[data-screen=lost]').waitFor();await click(p,'title');assert.equal(await p.locator('[data-act=continue]').count(),0);check('Defeat and consumed save');
  assert.deepEqual(s.errors,[]);check('Clean browser console and asset loading');
  await mkdir('artifacts',{recursive:true});await writeFile('artifacts/smoke.json',JSON.stringify({browser:s.browser.version(),checks,mime},null,2));
+}catch(error){
+ await mkdir('artifacts',{recursive:true});
+ console.error('Browser check failure',s.browser.version(),JSON.stringify(s.errors));
+ console.error(await p.locator('body').innerText({timeout:3000}).catch(()=>'(no document)'));
+ await p.screenshot({path:'artifacts/browser-failure.jpg',type:'jpeg'}).catch(()=>{});
+ throw error;
 }finally{await s.close();}

@@ -131,6 +131,9 @@ function animate(now:number){
 try{
   stage=new Stage(canvas);stage.setQuality(options.quality);window.addEventListener('resize',()=>stage.resize());
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pauseForBlur();root.innerHTML='<div class="error-card">'+words(options.lang).restored+'</div>';});
+  canvas.addEventListener('webglcontextrestored',()=>{
+    foreground=!document.hidden;last=performance.now();stage.snap();stage.resize();stage.renderer.shadowMap.needsUpdate=true;ui.reset();updateUI();
+  });
   if(diagnostic){
     const gl=stage.renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info');stats.renderer=info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
     Object.defineProperty(window,'tideglassReadout',{value:()=>({run:run?structuredClone(run):null,screen,steps,audio:sound.diagnostics(),stats:structuredClone(stats),cursor,
