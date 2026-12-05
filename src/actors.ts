@@ -32,10 +32,16 @@ export class Puppet {
       p.profile(0,1.66,.19,[[0,.18,.09],[.04,.245,.111],[.175,.235,.12],[.21,.16,.07]],10,[C.edge,C.deep,C.brass]);
       p.box(0,1.735,.306,.24,.034,.02,C.mint,0,.005);
       for(const d of [-1,1]){p.beam([d*.23,1.79,-.015],[d*.328,1.79,-.015],.11,.085,C.bronze,10);p.beam([d*.33,1.79,0],[d*.35,1.79,0],.061,.061,C.teal,8);}
+      for(let i=0;i<10;i++){const a=i*TAU/10;p.profile(Math.cos(a)*.281,1.72,Math.sin(a)*.253,[[0,.024,.024],[.038,.027,.027]],6,C.cream);}
+      p.beam([-.12,1.98,-.09],[-.23,2.13,-.14],.052,.035,C.bronze);p.beam([-.23,2.13,-.14],[-.33,2.27,-.28],.059,.018,C.red);
       p.box(0,1.31,-.27,.44,.28,.16,C.copper);
       p.profile(-.20,1.04,-.26,[[0,.075,.075],[.35,.095,.095],[.42,.06,.06]],7,C.brass);
     });
     this.part('cape',[0,1.48,-.17],p=>{
+      for(const side of [-1,1]){
+        const a:P=[side*.12,-.05,-.21],b:P=[side*.18,-.34,-.42],c:P=[side*.30,-.69,-.47],d:P=[side*.39,-.93,-.62];
+        p.quad(a,[a[0]+.10,a[1],a[2]], [b[0]+.10,b[1],b[2]],b,C.cream);p.quad(b,[b[0]+.10,b[1],b[2]],[c[0]+.09,c[1],c[2]],c,C.cream);p.tri(c,[c[0]+.09,c[1],c[2]],d,C.brass);
+      }
       for(let i=0;i<8;i++){
         const a=Math.PI*(.03+.94*i/8),b=Math.PI*(.03+.94*(i+1)/8);
         const point=(t:number,w:number,h:number,back:number):P=>[Math.cos(t)*w,h,-Math.sin(t)*back];

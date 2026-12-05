@@ -38,6 +38,19 @@ for(const c of courts){
 }
 export const stations = courts.map(c=>({x:c.x+(c.id===0?-1.4:c.id===3?0:.8), z:c.z+(c.id===0?-1.9:c.id===3?-4.1:-1.6)}));
 export const wells = courts.slice(1,3).map(c=>({x:c.x+(c.id===1?-4.1:4.7),z:c.z+2.55}));
+const arches=[
+  [[-5,-5.95,1.62,.22],[-7.83,-3.85,1.23,.92]],
+  [[-4.9,-5.4,1.7,-.65],[-7.62,-.95,1.45,1.1]],
+  [[4.6,-5.45,1.75,-.62]],
+  [[-3.7,-6.55,1.86,.16],[.55,-7.10,1.85,.02],[4.75,-6.20,1.60,-.42]]
+];
+export const cover:(Vec & {r:number})[]=[...blocks,...stations.map(v=>({...v,r:.71})),...wells.map(v=>({...v,r:.47}))];
+for(const c of courts)for(const [x,z,r,angle] of arches[c.id])for(const side of [-1,1]){
+  cover.push({x:c.x+x+side*r*Math.cos(angle),z:c.z+z-side*r*Math.sin(angle),r:.65});
+}
+for(const [id,x,z,r] of [[0,7.82,.54,.35],[0,2.15,-9.6,2.32],[1,-8.95,-2.4,2],[2,1.7,-6.24,.45],[2,7.52,-1.92,.34],[3,2.85,-9.32,2.48]]){
+  cover.push({x:courts[id].x+x,z:courts[id].z+z,r});
+}
 export function inside(c:Court,p:Vec,pad=0){return Math.hypot((p.x-c.x)/(c.rx-pad),(p.z-c.z)/(c.rz-pad))<=.989;}
 export function courtAt(p:Vec){return courts.find(c=>inside(c,p));}
 export function deckHeight(p:Vec){
@@ -56,7 +69,7 @@ export function bridgeOpen(b:typeof bridges[number], tuned:readonly number[]){
 export function walkable(p:Vec,tuned:readonly number[],radius=.31) {
   const c=courts.find(c=>inside(c,p,radius));
   if(!c && !bridges.some(b=>bridgeOpen(b,tuned)&&dist(p,linePoint(p,b.start,b.end))<=b.width/2-radius))return false;
-  return !blocks.some(b=>Math.hypot(b.x-p.x,b.z-p.z)<b.r+radius);
+  return !cover.some(b=>Math.hypot(b.x-p.x,b.z-p.z)<b.r+radius);
 }
 export function moveOnDeck(p:Vec, dx:number,dz:number,tuned:readonly number[],radius=.31) {
   const next={x:p.x+dx,z:p.z+dz};

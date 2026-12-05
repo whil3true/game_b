@@ -11,11 +11,14 @@ export const palette = {
   brass:'#ba9655', edge:'#e1bc71', bronze:'#876441', copper:'#337d79', teal:'#428f87', deep:'#234b53',
   navy:'#1d3644', ink:'#172e37', wine:'#873e39', red:'#d75f43', orange:'#f18149', cream:'#f1e4be', mint:'#9be7cf', danger:'#f17355'
 };
+const metals=new Set<string>([palette.brass,palette.bronze,palette.edge,palette.copper,palette.teal]);
+const shells=new Set<string>([palette.cream,palette.mint,palette.lamp]);
 function color(s:string) { let c=colorCache.get(s);if(!c){c=new T.Color(s);colorCache.set(s,c);}return c; }
 export class Clay {
   private positions:number[]=[];
   private colors:number[]=[];
   private uvs:number[]=[];
+  private finish:number[]=[];
   private transform=new T.Matrix4();
   private random:()=>number;
   constructor(seed=123){this.random=rng(seed);}
@@ -32,6 +35,7 @@ export class Clay {
       vector.set(...p).applyMatrix4(this.transform);
       this.positions.push(vector.x,vector.y,vector.z);
       this.colors.push(tone.r*k,tone.g*k,tone.b*k);
+      this.finish.push(metals.has(tint)?.85:shells.has(tint)?.40:.06);
       this.uvs.push((vector.x+.37*vector.y)*.41,(vector.z+.73*vector.y)*.41);
     }
   }
@@ -73,7 +77,7 @@ export class Clay {
   mesh(material:T.Material) {
     const g=new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(this.positions,3));g.setAttribute('color',new T.Float32BufferAttribute(this.colors,3));
-    g.setAttribute('uv',new T.Float32BufferAttribute(this.uvs,2));g.computeVertexNormals();g.computeBoundingSphere();
+    g.setAttribute('finish',new T.Float32BufferAttribute(this.finish,1));g.setAttribute('uv',new T.Float32BufferAttribute(this.uvs,2));g.computeVertexNormals();g.computeBoundingSphere();
     const m=new T.Mesh(g,material);m.castShadow=true;m.receiveShadow=true;return m;
   }
 }

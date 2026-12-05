@@ -31,8 +31,8 @@ void main(){
  float shelf=exp(-max(0.,c)*.22);
  vec3 deep=mix(vec3(.065,.255,.31),vec3(.13,.41,.42),a+.12*b);
  vec3 col=mix(deep,vec3(.24,.57,.51),shelf*.84)+.063*(b-.48);
- float bands=sin(c*6.1+a*8.-t*.98);
- col=mix(col,vec3(.68,.82,.68),smoothstep(.79,.99,bands)*shelf*shelf*(.37+.39*b));
+ float bands=sin(c*5.6+a*10.8+b*2.7-t*.98);
+ col=mix(col,vec3(.68,.82,.68),smoothstep(.83,.99,bands)*shelf*shelf*smoothstep(.22,.74,a+b*.27)*(.36+.24*b));
  float spec=smoothstep(.82,.99,w)*smoothstep(.50,.75,b);
  col+=vec3(.29,.30,.21)*spec*(.42+.5*a);
  float distanceFog=smoothstep(42.,135.,length(p-cameraPosition.xz));
@@ -58,6 +58,7 @@ export class Stage {
   titleCam=new T.PerspectiveCamera(42,1,.1,210);
   camera:T.Camera=this.titleCam;
   private focus=new T.Vector3(0,0,12);
+  readonly stillLife=new T.Group();
   private people=new Map<number,Person>();
   private shared=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map:tiled('salt',true)});
   private groundShade=shadowMat();
@@ -66,6 +67,7 @@ export class Stage {
   private dotGeo=new T.OctahedronGeometry(1);
   private ringMat=material(C.mint,.82);
   private sea:T.ShaderMaterial;
+  readonly water:T.Mesh;
   private sky:T.Mesh;
   private sun=new T.DirectionalLight('#ffe3b5',2.22);
   private thread:T.Mesh;
@@ -100,17 +102,22 @@ export class Stage {
     this.scene.fog=new T.FogExp2('#9cbab3',.0145);
     this.sky=new T.Mesh(new T.SphereGeometry(160,28,12),new T.ShaderMaterial({vertexShader:skyVert,fragmentShader:skyFrag,side:T.BackSide,depthWrite:false}));this.sky.renderOrder=-5;this.scene.add(this.sky);
     this.sea=new T.ShaderMaterial({vertexShader:seaVert,fragmentShader:seaFrag,uniforms:{clock:{value:0},noiseMap:{value:tiled('current')}}});
-    const seaMesh=new T.Mesh(new T.PlaneGeometry(400,400).rotateX(-Math.PI/2),this.sea);seaMesh.position.y=-1.87;this.scene.add(seaMesh);
+    const seaMesh=new T.Mesh(new T.PlaneGeometry(400,400).rotateX(-Math.PI/2),this.sea);seaMesh.position.y=-1.87;this.water=seaMesh;this.scene.add(seaMesh);
+    this.scene.add(this.stillLife);
+    this.shared.onBeforeCompile=shader=>{
+      shader.vertexShader='attribute float finish; varying float metal; varying vec3 worldN; varying vec3 worldP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n metal=finish; worldN=normalize(mat3(modelMatrix)*normal);worldP=(modelMatrix*vec4(position,1.)).xyz;');
+      shader.fragmentShader='varying float metal; varying vec3 worldN; varying vec3 worldP;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','vec3 nn=normalize(worldN)*(gl_FrontFacing?1.:-1.);vec3 vv=normalize(cameraPosition-worldP);float gloss=pow(max(0.,dot(nn,normalize(vv+normalize(vec3(-.60,.79,-.26))))),22.);float rim=pow(1.-abs(dot(nn,vv)),3.);outgoingLight+=metal*(vec3(.69,.46,.18)*gloss+vec3(.045,.078,.073)*rim);\n#include <opaque_fragment>');
+    };
     this.scene.add(new T.HemisphereLight('#f0f3db','#87afbc',1.64));
     this.sun.position.set(-31,46,-15);this.sun.target.position.set(0,0,-6);this.sun.castShadow=true;
     const sc=this.sun.shadow.camera;sc.left=-40;sc.right=40;sc.top=42;sc.bottom=-42;sc.far=104;
     this.sun.shadow.mapSize.set(2048,2048);this.sun.shadow.bias=-.00032;this.sun.shadow.normalBias=.028;
     this.scene.add(this.sun,this.sun.target);
     for(const c of (detail==='target'?[courts[0]]:courts)){
-      this.scene.add(sculpt(this.shared,p=>buildCourt(p,c),c.id+77));
+      this.stillLife.add(sculpt(this.shared,p=>buildCourt(p,c),c.id+77));
     }
     for(const b of bridges){
-      if(detail==='full')this.scene.add(sculpt(this.shared,p=>buildBridge(p,b)));
+      if(detail==='full')this.stillLife.add(sculpt(this.shared,p=>buildBridge(p,b)));
       const dx=b.end.x-b.start.x,dz=b.end.z-b.start.z,length=Math.hypot(dx,dz),nx=-dz/length,nz=dx/length;
       const t=.16;
       const x=b.start.x+dx*t,z=b.start.z+dz*t,h=deckHeight({x,z});
@@ -123,7 +130,7 @@ export class Stage {
       });
       this.gates.push(gate);if(detail==='full')this.scene.add(gate);
     }
-    this.scene.add(sculpt(this.shared,p=>offshore(p)));
+    this.stillLife.add(sculpt(this.shared,p=>offshore(p)));
     for(let i=0;i<courts.length;i++){
       const glow=new T.Mesh(this.torusGeo,this.ringMat);const s=stations[i];glow.position.set(s.x,courts[i].h+.066,s.z);glow.scale.setScalar(1.05);this.lamps.push(glow);this.scene.add(glow);
     }
@@ -207,7 +214,7 @@ export class Stage {
       const t=this.clock*.09;
       if(mode==='title'){
         this.titleCam.position.set(7.7+Math.sin(t)*.5,5.25+Math.sin(t*.8)*.16,22.0+Math.cos(t)*.4);
-        this.titleCam.lookAt(-3.55,2.52,6.65);
+        this.titleCam.lookAt(-6.3,2.58,8.05);
       }else{this.titleCam.position.set(f.player.x+3.68,deckHeight(f.player)+2.4,f.player.z+4.4);this.titleCam.lookAt(f.player.x,deckHeight(f.player)+1.02,f.player.z);}
     }
     this.camera.updateMatrixWorld();this.sky.position.copy(this.camera.position);
