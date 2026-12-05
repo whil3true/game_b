@@ -21,6 +21,7 @@ export class Sound {
     }
     this.unlocked=true;void this.ctx.resume().catch(()=>{});
   }
+  diagnostics(){return {state:this.ctx?.state??'locked',tracks:this.music.map(el=>({time:el.currentTime,paused:el.paused,volume:el.volume,error:el.error?.code??null}))};}
   suspend(){for(const el of this.music)el.pause();if(this.ctx)void this.ctx.suspend().catch(()=>{});}
   update(menu:boolean,active:boolean,battle:boolean,dt:number){
     if(!this.ctx||!this.bus||!this.unlocked)return;

@@ -62,3 +62,21 @@ test('fixed steps and chart graph are deterministic and the wave keeps its plana
  assert.ok(route(courts[0],stations[2],[0]).length>10);const r=createRun(2);
  r.waves.push({x:r.player.x,z:r.player.z+2,r:.9,max:4,hit:false,speed:5,damage:12});tick(r,still,stepTime);assert.equal(frame(r).warnings[0].kind,'ring');
 });
+test('a change of bearing breaks brass armour and yields a two-note return',()=>{
+ const r=createRun(14),p=r.player,e=r.enemies[0];r.enemies=[e];
+ Object.assign(p,{x:0,z:13});Object.assign(e,{kind:'bell',x:3.1,z:13,hp:100,max:100,stun:20});
+ tick(r,{...still,cast:true,aim:{x:4,z:13}});advance(r,16);assert.equal(e.hp,97);
+ for(let i=0;i<17;i++)tick(r,{x:0,z:1});
+ tick(r,{...still,recall:true});advance(r,19);assert.equal(e.hp,58);assert.equal(p.charge,2);assert.equal(r.crossings,1);assert.ok(e.open!>0);
+});
+test('a taut line intercepts a sail ray bolt even when the keeper is off its course',()=>{
+ const r=createRun(16);Object.assign(r.player,{x:0,z:13});r.enemies=[];
+ tick(r,{...still,cast:true,aim:{x:4.7,z:13}});advance(r,20);assert.equal(r.spindle?.mode,'anchored');
+ r.shots.push({x:2.7,z:12.81,vx:0,vz:3,life:1,damage:10});const events=tick(r,still);
+ assert.equal(r.shots.length,0);assert.ok(events.some(e=>e.kind==='snare'));
+});
+test('original flight saves load without optional cross-bearing and armour fields',()=>{
+ const r=createRun(43);tick(r,{...still,cast:true});delete r.openingAt;delete r.chorus;delete r.crossings;delete r.spindle!.ox;delete r.spindle!.oz;delete r.spindle!.crossed;
+ for(const e of r.enemies)delete e.open;
+ const restored=decodeRun(JSON.stringify(r));assert.ok(restored);advance(restored,120);assert.ok(Number.isFinite(restored.time));
+});

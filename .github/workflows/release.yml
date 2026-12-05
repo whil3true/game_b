@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,10 +36,38 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+  windows-browsers:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.18.0'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Exercise installed Chrome and Edge
+        shell: pwsh
+        run: |
+          $locations = @($env:ProgramFiles, ${env:ProgramFiles(x86)})
+          $products = @{'chrome'='Google/Chrome/Application/chrome.exe'; 'edge'='Microsoft/Edge/Application/msedge.exe'}
+          foreach ($product in $products.Keys) {
+            $binary = $locations | ForEach-Object {Join-Path $_ $products[$product]} | Where-Object {Test-Path $_} | Select-Object -First 1
+            if (!$binary) {throw "Missing installed browser $product"}
+            $env:CHROMIUM_PATH = $binary
+            npm run smoke
+            if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+            Copy-Item artifacts/smoke.json "artifacts/smoke-$product.json"
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-browser-checks
+          path: artifacts/smoke-*.json
   publish:
-    needs: verify
+    needs: [verify, windows-browsers]
     if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     concurrency:
       group: pages-dev
       cancel-in-progress: false

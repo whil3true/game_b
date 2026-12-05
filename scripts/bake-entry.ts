@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { Stage, type ViewActor } from '../src/render';
 import { plateCamera } from '../src/plate';
-const canvas=document.querySelector('canvas')!,stage=new Stage(canvas);
+const canvas=document.querySelector('canvas')!,stage=new Stage(canvas,'full',true);
 stage.setQuality('high');
 const c=plateCamera();const depth=new T.ShaderMaterial({side:T.DoubleSide,
  vertexShader:'varying float height;void main(){vec4 p=modelMatrix*vec4(position,1.);height=p.y;gl_Position=projectionMatrix*viewMatrix*p;}',

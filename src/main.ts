@@ -133,7 +133,7 @@ try{
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pauseForBlur();root.innerHTML='<div class="error-card">'+words(options.lang).restored+'</div>';});
   if(diagnostic){
     const gl=stage.renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info');stats.renderer=info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
-    Object.defineProperty(window,'tideglassReadout',{value:()=>({run:run?structuredClone(run):null,screen,steps,stats:structuredClone(stats),cursor,
+    Object.defineProperty(window,'tideglassReadout',{value:()=>({run:run?structuredClone(run):null,screen,steps,audio:sound.diagnostics(),stats:structuredClone(stats),cursor,
       actors:run?run.enemies.filter(e=>e.hp>0).map(e=>({id:e.id,...stage.project(e,.72)})):[],playerScreen:run?stage.project(run.player,.7):null,
       places:courts.map(c=>stage.project(c,.2)),memory:{...stage.renderer.info.memory,heap:(performance as Performance & {memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize??null},drawing:[stage.canvas.width,stage.canvas.height]})});
   }
