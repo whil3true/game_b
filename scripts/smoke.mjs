@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {browserSession,click,read,until} from './browser.mjs';
+import {restore} from './scenes.mjs';
+import {fixtures} from './fixtures.ts';
+const f=fixtures(),s=await browserSession({width:1152,height:720}),p=s.page,checks=[];
+console.log('Browser '+s.browser.version());
+const check=(name)=>{checks.push(name);console.log('PASS '+name);};
+try{
+ await p.goto(s.base+'?diagnostics=1&seed=1729');await p.locator('body[data-ready=true]').waitFor();await p.locator('h1').waitFor();
+ const mime=await p.evaluate(async()=>Object.fromEntries(await Promise.all(['game.js','art/coast.webp','art/sounding.png','sound/chartroom.ogg','fonts.css'].map(async n=>{const r=await window.fetch(n);return [n,[r.status,r.headers.get('content-type')]];}))));
+ assert.equal(mime['game.js'][1],'application/javascript');assert.equal(mime['sound/chartroom.ogg'][1],'audio/ogg');assert.ok(Object.values(mime).every(v=>v[0]===200));check('Static entry and nested asset MIME types');
+ await click(p,'settings');await click(p,'language');assert.equal(await p.locator('html').getAttribute('lang'),'ru');
+ await p.locator('#volume').fill('37');await click(p,'mute');await click(p,'quality-low');await click(p,'shake');await click(p,'back');await p.reload();
+ assert.equal(await p.locator('html').getAttribute('lang'),'ru');await click(p,'settings');assert.equal(await p.locator('#volume').inputValue(),'37');await click(p,'language');await click(p,'mute');await click(p,'back');check('Language, controls and saved options');
+ await click(p,'new');const a=await read(p);
+ await p.keyboard.down('d');await until(p,()=>window.tideglassReadout().run.player.moving===1);await p.keyboard.up('d');
+ await p.keyboard.press('Space');await until(p,()=>window.tideglassReadout().run.player.dashCd>0);
+ await until(p,()=>window.tideglassReadout().audio.tracks[1]?.time>0);
+ const b=await read(p);assert.equal(b.audio.state,'running');assert.ok(b.audio.tracks.every(t=>t.error===null));check('Gesture starts the decoded score and battle mix');assert.ok(Math.hypot(a.run.player.x-b.run.player.x,a.run.player.z-b.run.player.z)>.1);
+ const enemy=b.actors[0];await p.mouse.click(enemy.x,enemy.y);await until(p,()=>!!window.tideglassReadout().run.spindle);
+ await p.mouse.click(enemy.x,enemy.y,{button:'right'});await until(p,()=>!window.tideglassReadout().run.spindle);
+ check('Real movement, mouse cast, recall and dodge');
+ await p.keyboard.press('Tab');assert.equal(await p.locator('body').getAttribute('data-screen'),'atlas');await p.keyboard.press('Escape');
+ await p.setViewportSize({width:1000,height:650});await p.evaluate(()=>window.dispatchEvent(new Event('blur')));await p.locator('body[data-screen=pause]').waitFor();
+ await until(p,()=>window.tideglassReadout().audio.state==='suspended');
+ const paused=await read(p);await p.waitForTimeout(140);assert.equal((await read(p)).run.time,paused.run.time);
+ await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await click(p,'title');await p.reload();await click(p,'continue');
+ assert.equal((await read(p)).run.seed,1729);assert.ok((await read(p)).run.player.casts>0);check('Atlas, resize, focus pause and saved continuation');
+ await restore(p,s.base,f.returnProof,'ru');await p.locator('.combat-call.break').waitFor({timeout:10000});
+ assert.equal(await p.locator('.combat-call.break').first().textContent(),'Золотой возврат');check('Localized first cross-bearing contact at the target');
+ await restore(p,s.base,f.reward,'ru');await p.locator('body[data-screen=reward]').waitFor();assert.equal(await p.locator('.rewards button').count(),3);
+ await p.keyboard.press('1');await p.locator('body[data-screen=play]').waitFor();assert.equal((await read(p)).run.perks.length,1);check('Restored reward and keyboard etching choice');
+ await restore(p,s.base,f.second);await p.locator('.boss:not([hidden])').waitFor();assert.ok((await read(p)).run.chorus);check('Second-phase Regent with escorts');
+ await restore(p,s.base,f.coverFight);await until(p,()=>window.tideglassReadout(false).cover[0]>.5);
+ assert.equal(await p.locator('.coast-window').isVisible(),true);check('Live Crown fight and cutaway beneath an arch');
+ await restore(p,s.base,f.finish);await p.keyboard.press('e');await p.locator('body[data-screen=won]').waitFor();await click(p,'retry');assert.equal((await read(p)).run.seed,1729);assert.equal((await read(p)).run.tuned.length,0);check('Final instrument, victory and seeded retry');
+ await restore(p,s.base,f.nearLoss);await p.locator('body[data-screen=lost]').waitFor();await click(p,'title');assert.equal(await p.locator('[data-act=continue]').count(),0);check('Defeat and consumed save');
+ assert.deepEqual(s.errors,[]);check('Clean browser console and asset loading');
+ await mkdir('artifacts',{recursive:true});await writeFile('artifacts/smoke.json',JSON.stringify({browser:s.browser.version(),checks,mime},null,2));
+}catch(error){
+ await mkdir('artifacts',{recursive:true});
+ console.error('Browser check failure',s.browser.version(),JSON.stringify(s.errors));
+ console.error(await p.locator('body').innerText({timeout:3000}).catch(()=>'(no document)'));
+ await p.screenshot({path:'artifacts/browser-failure.jpg',type:'jpeg'}).catch(()=>{});
+ throw error;
+}finally{await s.close();}

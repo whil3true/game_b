@@ -1,0 +1,89 @@
+name: Build, playtest and publish
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.18.0'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run verify:dist
+      - run: npx playwright install --with-deps chromium
+      - run: npm run smoke
+      - run: npm run zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tideglass-release
+          path: |
+            artifacts/tideglass-canticle.zip
+            artifacts/smoke.json
+      - name: Prepare Pages artifact
+        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+  windows-browsers:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    env:
+      SOFTWARE_GL: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.18.0'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Exercise installed Chrome and Edge
+        shell: pwsh
+        run: |
+          $locations = @($env:ProgramFiles, ${env:ProgramFiles(x86)})
+          $products = @{'chrome'='Google/Chrome/Application/chrome.exe'; 'edge'='Microsoft/Edge/Application/msedge.exe'}
+          foreach ($product in @('chrome','edge')) {
+            $binary = $locations | ForEach-Object {Join-Path $_ $products[$product]} | Where-Object {Test-Path $_} | Select-Object -First 1
+            if (!$binary) {throw "Missing installed browser $product"}
+            $env:CHROMIUM_PATH = $binary
+            Write-Host "Testing $product at $binary"
+            npm run smoke
+            if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+            Copy-Item artifacts/smoke.json "artifacts/smoke-$product.json"
+          }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-browser-checks
+          path: |
+            artifacts/smoke-*.json
+            artifacts/browser-failure.jpg
+  publish:
+    needs: [verify, windows-browsers]
+    if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: pages-dev
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified dev build
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

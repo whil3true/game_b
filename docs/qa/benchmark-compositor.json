@@ -1,0 +1,47 @@
+{
+  "browser": "156.0.8078.79",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "drawing": [
+    768,
+    432
+  ],
+  "seed": 1729,
+  "quality": "Auto",
+  "method": "Keyboard and mouse through the standard game entry. Active gameplay intervals include draw submission, driver input, browser scheduling and compositing. CSS UI uses the full viewport.",
+  "activeSeconds": 60.0642,
+  "wallSeconds": 60.776203703,
+  "fps": 14.434555026122055,
+  "frameMs": {
+    "samples": 867,
+    "mean": 69.2782006920415,
+    "p95": 116.70000000000437,
+    "p99": 183.3000000000029,
+    "max": 283.1999999999971
+  },
+  "cpuMainFrameMs": {
+    "samples": 867,
+    "mean": 4.642675893886107,
+    "p95": 12.799999997019768,
+    "p99": 41.79999999701977,
+    "max": 67.10000000149012
+  },
+  "peakDrawCalls": 204,
+  "peakSubmittedTriangles": 12102,
+  "memoryStart": {
+    "geometries": 25,
+    "textures": 3,
+    "heap": 42737274
+  },
+  "memoryEnd": {
+    "geometries": 22,
+    "textures": 3,
+    "heap": 36535288
+  },
+  "firstInteractiveMs": 2194.599999997765,
+  "completedVoyages": 1,
+  "errors": []
+}

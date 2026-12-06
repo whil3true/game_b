@@ -1,0 +1,39 @@
+{
+  "browser": "156.0.8078.79",
+  "checks": [
+    "Static entry and nested asset MIME types",
+    "Language, controls and saved options",
+    "Gesture starts the decoded score and battle mix",
+    "Real movement, mouse cast, recall and dodge",
+    "Atlas, resize, focus pause and saved continuation",
+    "Localized first cross-bearing contact at the target",
+    "Restored reward and keyboard etching choice",
+    "Second-phase Regent with escorts",
+    "Live Crown fight and cutaway beneath an arch",
+    "Final instrument, victory and seeded retry",
+    "Defeat and consumed save",
+    "Clean browser console and asset loading"
+  ],
+  "mime": {
+    "game.js": [
+      200,
+      "application/javascript"
+    ],
+    "art/coast.webp": [
+      200,
+      "image/webp"
+    ],
+    "art/sounding.png": [
+      200,
+      "image/png"
+    ],
+    "sound/chartroom.ogg": [
+      200,
+      "audio/ogg"
+    ],
+    "fonts.css": [
+      200,
+      "text/css"
+    ]
+  }
+}
