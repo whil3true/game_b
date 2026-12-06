@@ -1,0 +1,30 @@
+{
+  "seed": 1729,
+  "screen": "won",
+  "time": 41.53333333333226,
+  "kills": 13,
+  "courts": [
+    0,
+    2,
+    1,
+    3
+  ],
+  "tuned": [
+    0,
+    2,
+    1,
+    3
+  ],
+  "casts": 21,
+  "returns": 15,
+  "crossings": 6,
+  "perks": [
+    "range",
+    "mend",
+    "echo"
+  ],
+  "hp": 66,
+  "frameCount": 1621,
+  "recordingSeconds": 45.59514904022217,
+  "errors": []
+}

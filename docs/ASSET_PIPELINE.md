@@ -17,3 +17,7 @@ Run `python3 scripts/score.py` with NumPy and FFmpeg. A twelve-bar score is rend
 ## Verification assets
 
 Run `node --import=tsx scripts/gallery.mjs` after building to regenerate the review shots. The gallery enters real saved states sampled from a legal fixed-step voyage. `node --import=tsx scripts/film.mjs` instead plays continuously using ordinary mouse and key events and captures the actual browser frames and the game’s Web Audio output. FFmpeg aligns the captured stereo mix with the screen timestamps and encodes an H.264/AAC MP4. The gallery and film are repository review materials and are excluded from dist.
+
+## Build and verification tools
+
+The Node lockfile pins esbuild and tsx (MIT), TypeScript and Playwright (Apache 2.0), ESLint and typescript-eslint (MIT). NumPy uses BSD-3-Clause and the image authoring environment uses Pillow 13.0.0 (MIT-CMU). Chromium and FFmpeg run as separate desktop tools. Chromium carries its project and bundled third-party notices. FFmpeg licensing depends on the enabled codecs in the installed binary. The game ships the generated PNG, WebP and Ogg output, its runtime bundle and font binaries. The review movies remain in the repository. [NumPy terms](https://numpy.org/doc/stable/license.html) · [Pillow terms](https://pillow.readthedocs.io/en/stable/about.html#license) · [FFmpeg terms](https://ffmpeg.org/legal.html) · [Chromium notices](https://chromium.googlesource.com/chromium/src/+/main/LICENSE)

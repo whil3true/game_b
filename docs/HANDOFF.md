@@ -17,7 +17,9 @@ npm run smoke
 
 Use Node 22.18 or newer. The game runs under `/game_b/`. Playwright uses its installed Chromium or a system Chromium. Set `CHROMIUM_PATH` to select an installed Chrome or Edge. On Linux, `npx playwright install --with-deps chromium` installs the CI browser.
 
-The region includes four courts with both outer routes, two cisterns, six etchings, a complete Regent fight and both endings. The latest visual pass rebuilt the Crown's footprint, sluices, shell articulation, threat paint and hit flashes. The gallery includes matching live and baked views. The gameplay and visual evidence for this pass is being verified. The development log gives the last accepted measurement and remaining work.
+The current first-region candidate is `0.1.0-rc.1`. Its complete route, language support, upgrade draft, endings and saved games are detailed in the [owner report](RELEASE.md). The latest visual pass opens upper masonry around obstructed combatants, preserves the support sockets and marks a successful return at the target. [QA](QA.md) records the sequence that exposed the problem and its retest.
+
+For timing, run `npm run benchmark` on a quiet machine. Set `BENCH_SECONDS=180` and `BENCH_OUTPUT_DIR=artifacts/soak` for repeated voyages. The [saved one-minute run](qa/benchmark.json) and [three-minute run](qa/soak.json) identify browser, driver and drawing buffer. A physical gaming GPU and unassisted human playtests remain part of field acceptance.
 
 After changing static architecture, rebuild the colour and depth plates with `npm run art:bake` and then rebuild dist. See [asset production](ASSET_PIPELINE.md) for texture and score generation. The gallery and film use legal saves or ordinary input. The original targets remain in the gallery for comparison.
 

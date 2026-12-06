@@ -1,0 +1,1320 @@
+{
+  "seeds": [
+    19,
+    152,
+    285,
+    418,
+    551,
+    684,
+    817,
+    950,
+    1083,
+    1216,
+    1349,
+    1482,
+    1615,
+    1748,
+    1881,
+    2014,
+    2147,
+    2280,
+    2413,
+    2546,
+    2679,
+    2812,
+    2945,
+    3078,
+    3211,
+    3344,
+    3477,
+    3610,
+    3743,
+    3876
+  ],
+  "styles": {
+    "direct": {
+      "victories": 27,
+      "medianSecondsOnVictory": 39.25,
+      "medianFinalVitality": 46.5,
+      "medianCrossBearingHits": 0,
+      "runs": [
+        {
+          "seed": 19,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 37.78,
+          "vitality": 52,
+          "casts": 24,
+          "crossBearingHits": 0,
+          "etchings": [
+            "range",
+            "snare",
+            "fork"
+          ]
+        },
+        {
+          "seed": 152,
+          "firstOuterCourt": "archive",
+          "outcome": "lost",
+          "seconds": 38.7,
+          "vitality": 0,
+          "casts": 30,
+          "crossBearingHits": 0,
+          "etchings": [
+            "snare",
+            "wake",
+            "fork"
+          ]
+        },
+        {
+          "seed": 285,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 39.62,
+          "vitality": 11,
+          "casts": 29,
+          "crossBearingHits": 0,
+          "etchings": [
+            "range",
+            "fork",
+            "echo"
+          ]
+        },
+        {
+          "seed": 418,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 37.07,
+          "vitality": 52,
+          "casts": 26,
+          "crossBearingHits": 0,
+          "etchings": [
+            "snare",
+            "fork",
+            "range"
+          ]
+        },
+        {
+          "seed": 551,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 39.55,
+          "vitality": 5,
+          "casts": 29,
+          "crossBearingHits": 0,
+          "etchings": [
+            "range",
+            "fork",
+            "mend"
+          ]
+        },
+        {
+          "seed": 684,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 40.53,
+          "vitality": 15,
+          "casts": 32,
+          "crossBearingHits": 0,
+          "etchings": [
+            "echo",
+            "range",
+            "fork"
+          ]
+        },
+        {
+          "seed": 817,
+          "firstOuterCourt": "orchard",
+          "outcome": "lost",
+          "seconds": 35.48,
+          "vitality": 0,
+          "casts": 27,
+          "crossBearingHits": 0,
+          "etchings": [
+            "fork",
+            "range",
+            "echo"
+          ]
+        },
+        {
+          "seed": 950,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 40.35,
+          "vitality": 52,
+          "casts": 30,
+          "crossBearingHits": 0,
+          "etchings": [
+            "range",
+            "fork",
+            "snare"
+          ]
+        },
+        {
+          "seed": 1083,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 37.43,
+          "vitality": 52,
+          "casts": 24,
+          "crossBearingHits": 0,
+          "etchings": [
+            "range",
+            "snare",
+            "mend"
+          ]
+        },
+        {
+          "seed": 1216,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 42.83,
+          "vitality": 3,
+          "casts": 34,
+          "crossBearingHits": 0,
+          "etchings": [
+            "fork",
+            "range",
+            "wake"
+          ]
+        },
+        {
+          "seed": 1349,
+          "firstOuterCourt": "orchard",
+          "outcome": "lost",
+          "seconds": 35.52,
+          "vitality": 0,
+          "casts": 26,
+          "crossBearingHits": 0,
+          "etchings": [
+            "fork",
+            "range",
+            "mend"
+          ]
+        },
+        {
+          "seed": 1482,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 41.58,
+          "vitality": 52,
+          "casts": 32,
+          "crossBearingHits": 0,
+          "etchings": [
+            "fork",
+            "range",
+            "snare"
+          ]
+        },
+        {
+          "seed": 1615,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 38.12,
+          "vitality": 45,
+          "casts": 25,
+          "crossBearingHits": 0,
+          "etchings": [
+            "fork",
+            "snare",
+            "range"
+          ]
+        },
+        {
+          "seed": 1748,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 39.25,
+          "vitality": 35,
+          "casts": 29,
+          "crossBearingHits": 0,
+          "etchings": [
+            "range",
+            "fork",
+            "snare"
+          ]
+        },
+        {
+          "seed": 1881,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 38.37,
+          "vitality": 35,
+          "casts": 26,
+          "crossBearingHits": 0,
+          "etchings": [
+            "fork",
+            "range",
+            "snare"
+          ]
+        },
+        {
+          "seed": 2014,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 37.42,
+          "vitality": 52,
+          "casts": 26,
+          "crossBearingHits": 0,
+          "etchings": [
+            "range",
+            "fork",
+            "snare"
+          ]
+        },
+        {
+          "seed": 2147,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 41,
+          "vitality": 48,
+          "casts": 29,
+          "crossBearingHits": 0,
+          "etchings": [
+            "range",
+            "fork",
+            "snare"
+          ]
+        },
+        {
+          "seed": 2280,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 44.5,
+          "vitality": 7,
+          "casts": 36,
+          "crossBearingHits": 0,
+          "etchings": [
+            "fork",
+            "range",
+            "mend"
+          ]
+        },
+        {
+          "seed": 2413,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 39.62,
+          "vitality": 52,
+          "casts": 28,
+          "crossBearingHits": 0,
+          "etchings": [
+            "range",
+            "snare",
+            "mend"
+          ]
+        },
+        {
+          "seed": 2546,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 36.47,
+          "vitality": 52,
+          "casts": 25,
+          "crossBearingHits": 0,
+          "etchings": [
+            "range",
+            "snare",
+            "wake"
+          ]
+        },
+        {
+          "seed": 2679,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 36.52,
+          "vitality": 52,
+          "casts": 24,
+          "crossBearingHits": 0,
+          "etchings": [
+            "fork",
+            "range",
+            "snare"
+          ]
+        },
+        {
+          "seed": 2812,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 36.37,
+          "vitality": 52,
+          "casts": 25,
+          "crossBearingHits": 0,
+          "etchings": [
+            "snare",
+            "range",
+            "fork"
+          ]
+        },
+        {
+          "seed": 2945,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 37.92,
+          "vitality": 52,
+          "casts": 25,
+          "crossBearingHits": 0,
+          "etchings": [
+            "range",
+            "fork",
+            "snare"
+          ]
+        },
+        {
+          "seed": 3078,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 38.35,
+          "vitality": 13,
+          "casts": 28,
+          "crossBearingHits": 0,
+          "etchings": [
+            "fork",
+            "range",
+            "echo"
+          ]
+        },
+        {
+          "seed": 3211,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 43.87,
+          "vitality": 40,
+          "casts": 34,
+          "crossBearingHits": 0,
+          "etchings": [
+            "fork",
+            "range",
+            "snare"
+          ]
+        },
+        {
+          "seed": 3344,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 37.92,
+          "vitality": 52,
+          "casts": 27,
+          "crossBearingHits": 0,
+          "etchings": [
+            "fork",
+            "snare",
+            "range"
+          ]
+        },
+        {
+          "seed": 3477,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 39.52,
+          "vitality": 5,
+          "casts": 29,
+          "crossBearingHits": 0,
+          "etchings": [
+            "fork",
+            "range",
+            "echo"
+          ]
+        },
+        {
+          "seed": 3610,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 40.05,
+          "vitality": 28,
+          "casts": 31,
+          "crossBearingHits": 0,
+          "etchings": [
+            "fork",
+            "range",
+            "snare"
+          ]
+        },
+        {
+          "seed": 3743,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 38.78,
+          "vitality": 52,
+          "casts": 27,
+          "crossBearingHits": 0,
+          "etchings": [
+            "snare",
+            "range",
+            "fork"
+          ]
+        },
+        {
+          "seed": 3876,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 39.47,
+          "vitality": 52,
+          "casts": 29,
+          "crossBearingHits": 0,
+          "etchings": [
+            "range",
+            "snare",
+            "fork"
+          ]
+        }
+      ]
+    },
+    "weave": {
+      "victories": 30,
+      "medianSecondsOnVictory": 36.07,
+      "medianFinalVitality": 66,
+      "medianCrossBearingHits": 11,
+      "runs": [
+        {
+          "seed": 19,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 39.1,
+          "vitality": 66,
+          "casts": 20,
+          "crossBearingHits": 11,
+          "etchings": [
+            "mend",
+            "snare",
+            "wake"
+          ]
+        },
+        {
+          "seed": 152,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 40.47,
+          "vitality": 66,
+          "casts": 24,
+          "crossBearingHits": 13,
+          "etchings": [
+            "mend",
+            "wake",
+            "snare"
+          ]
+        },
+        {
+          "seed": 285,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 40.08,
+          "vitality": 62,
+          "casts": 24,
+          "crossBearingHits": 5,
+          "etchings": [
+            "mend",
+            "wake",
+            "echo"
+          ]
+        },
+        {
+          "seed": 418,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 36.07,
+          "vitality": 66,
+          "casts": 19,
+          "crossBearingHits": 13,
+          "etchings": [
+            "mend",
+            "snare",
+            "fork"
+          ]
+        },
+        {
+          "seed": 551,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 33.58,
+          "vitality": 66,
+          "casts": 18,
+          "crossBearingHits": 11,
+          "etchings": [
+            "mend",
+            "wake",
+            "range"
+          ]
+        },
+        {
+          "seed": 684,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 33.45,
+          "vitality": 66,
+          "casts": 17,
+          "crossBearingHits": 11,
+          "etchings": [
+            "wake",
+            "snare",
+            "mend"
+          ]
+        },
+        {
+          "seed": 817,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 34.25,
+          "vitality": 47,
+          "casts": 20,
+          "crossBearingHits": 7,
+          "etchings": [
+            "mend",
+            "echo",
+            "snare"
+          ]
+        },
+        {
+          "seed": 950,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 34.5,
+          "vitality": 66,
+          "casts": 19,
+          "crossBearingHits": 14,
+          "etchings": [
+            "snare",
+            "mend",
+            "wake"
+          ]
+        },
+        {
+          "seed": 1083,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 39.77,
+          "vitality": 62,
+          "casts": 23,
+          "crossBearingHits": 9,
+          "etchings": [
+            "mend",
+            "wake",
+            "snare"
+          ]
+        },
+        {
+          "seed": 1216,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 36.77,
+          "vitality": 66,
+          "casts": 20,
+          "crossBearingHits": 11,
+          "etchings": [
+            "wake",
+            "snare",
+            "fork"
+          ]
+        },
+        {
+          "seed": 1349,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 36.07,
+          "vitality": 66,
+          "casts": 19,
+          "crossBearingHits": 9,
+          "etchings": [
+            "mend",
+            "fork",
+            "wake"
+          ]
+        },
+        {
+          "seed": 1482,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 44.07,
+          "vitality": 30,
+          "casts": 29,
+          "crossBearingHits": 9,
+          "etchings": [
+            "mend",
+            "fork",
+            "wake"
+          ]
+        },
+        {
+          "seed": 1615,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 34.08,
+          "vitality": 66,
+          "casts": 19,
+          "crossBearingHits": 11,
+          "etchings": [
+            "mend",
+            "wake",
+            "snare"
+          ]
+        },
+        {
+          "seed": 1748,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 35.93,
+          "vitality": 66,
+          "casts": 19,
+          "crossBearingHits": 12,
+          "etchings": [
+            "mend",
+            "snare",
+            "wake"
+          ]
+        },
+        {
+          "seed": 1881,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 35.65,
+          "vitality": 66,
+          "casts": 18,
+          "crossBearingHits": 14,
+          "etchings": [
+            "wake",
+            "snare",
+            "mend"
+          ]
+        },
+        {
+          "seed": 2014,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 41.37,
+          "vitality": 56,
+          "casts": 29,
+          "crossBearingHits": 8,
+          "etchings": [
+            "echo",
+            "mend",
+            "wake"
+          ]
+        },
+        {
+          "seed": 2147,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 37.1,
+          "vitality": 66,
+          "casts": 19,
+          "crossBearingHits": 14,
+          "etchings": [
+            "mend",
+            "wake",
+            "snare"
+          ]
+        },
+        {
+          "seed": 2280,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 34.92,
+          "vitality": 66,
+          "casts": 21,
+          "crossBearingHits": 10,
+          "etchings": [
+            "mend",
+            "fork",
+            "wake"
+          ]
+        },
+        {
+          "seed": 2413,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 35.67,
+          "vitality": 66,
+          "casts": 21,
+          "crossBearingHits": 13,
+          "etchings": [
+            "snare",
+            "mend",
+            "wake"
+          ]
+        },
+        {
+          "seed": 2546,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 33.82,
+          "vitality": 66,
+          "casts": 18,
+          "crossBearingHits": 11,
+          "etchings": [
+            "mend",
+            "wake",
+            "snare"
+          ]
+        },
+        {
+          "seed": 2679,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 33.38,
+          "vitality": 47,
+          "casts": 18,
+          "crossBearingHits": 8,
+          "etchings": [
+            "wake",
+            "mend",
+            "snare"
+          ]
+        },
+        {
+          "seed": 2812,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 38.77,
+          "vitality": 66,
+          "casts": 23,
+          "crossBearingHits": 10,
+          "etchings": [
+            "wake",
+            "snare",
+            "range"
+          ]
+        },
+        {
+          "seed": 2945,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 40.75,
+          "vitality": 66,
+          "casts": 22,
+          "crossBearingHits": 9,
+          "etchings": [
+            "snare",
+            "mend",
+            "wake"
+          ]
+        },
+        {
+          "seed": 3078,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 33.53,
+          "vitality": 66,
+          "casts": 17,
+          "crossBearingHits": 12,
+          "etchings": [
+            "snare",
+            "wake",
+            "echo"
+          ]
+        },
+        {
+          "seed": 3211,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 40.17,
+          "vitality": 66,
+          "casts": 23,
+          "crossBearingHits": 10,
+          "etchings": [
+            "wake",
+            "snare",
+            "mend"
+          ]
+        },
+        {
+          "seed": 3344,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 39.08,
+          "vitality": 66,
+          "casts": 24,
+          "crossBearingHits": 11,
+          "etchings": [
+            "wake",
+            "snare",
+            "echo"
+          ]
+        },
+        {
+          "seed": 3477,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 39.72,
+          "vitality": 60,
+          "casts": 22,
+          "crossBearingHits": 8,
+          "etchings": [
+            "wake",
+            "mend",
+            "echo"
+          ]
+        },
+        {
+          "seed": 3610,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 34.8,
+          "vitality": 66,
+          "casts": 20,
+          "crossBearingHits": 11,
+          "etchings": [
+            "wake",
+            "snare",
+            "mend"
+          ]
+        },
+        {
+          "seed": 3743,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 37.68,
+          "vitality": 47,
+          "casts": 22,
+          "crossBearingHits": 9,
+          "etchings": [
+            "mend",
+            "snare",
+            "wake"
+          ]
+        },
+        {
+          "seed": 3876,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 33.22,
+          "vitality": 66,
+          "casts": 18,
+          "crossBearingHits": 10,
+          "etchings": [
+            "mend",
+            "wake",
+            "fork"
+          ]
+        }
+      ]
+    },
+    "chime": {
+      "victories": 30,
+      "medianSecondsOnVictory": 32.93,
+      "medianFinalVitality": 66,
+      "medianCrossBearingHits": 11,
+      "runs": [
+        {
+          "seed": 19,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 37.37,
+          "vitality": 66,
+          "casts": 25,
+          "crossBearingHits": 10,
+          "etchings": [
+            "echo",
+            "range",
+            "fork"
+          ]
+        },
+        {
+          "seed": 152,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 35.97,
+          "vitality": 66,
+          "casts": 24,
+          "crossBearingHits": 12,
+          "etchings": [
+            "echo",
+            "range",
+            "fork"
+          ]
+        },
+        {
+          "seed": 285,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 34.45,
+          "vitality": 42,
+          "casts": 22,
+          "crossBearingHits": 8,
+          "etchings": [
+            "range",
+            "echo",
+            "fork"
+          ]
+        },
+        {
+          "seed": 418,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 33.22,
+          "vitality": 66,
+          "casts": 21,
+          "crossBearingHits": 10,
+          "etchings": [
+            "echo",
+            "fork",
+            "range"
+          ]
+        },
+        {
+          "seed": 551,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 29.25,
+          "vitality": 42,
+          "casts": 20,
+          "crossBearingHits": 12,
+          "etchings": [
+            "echo",
+            "fork",
+            "range"
+          ]
+        },
+        {
+          "seed": 684,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 32.42,
+          "vitality": 66,
+          "casts": 20,
+          "crossBearingHits": 10,
+          "etchings": [
+            "echo",
+            "range",
+            "fork"
+          ]
+        },
+        {
+          "seed": 817,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 31.88,
+          "vitality": 66,
+          "casts": 21,
+          "crossBearingHits": 11,
+          "etchings": [
+            "fork",
+            "echo",
+            "range"
+          ]
+        },
+        {
+          "seed": 950,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 33.77,
+          "vitality": 90,
+          "casts": 24,
+          "crossBearingHits": 13,
+          "etchings": [
+            "echo",
+            "fork",
+            "snare"
+          ]
+        },
+        {
+          "seed": 1083,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 33.98,
+          "vitality": 66,
+          "casts": 24,
+          "crossBearingHits": 9,
+          "etchings": [
+            "echo",
+            "range",
+            "snare"
+          ]
+        },
+        {
+          "seed": 1216,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 34.63,
+          "vitality": 66,
+          "casts": 23,
+          "crossBearingHits": 12,
+          "etchings": [
+            "fork",
+            "echo",
+            "range"
+          ]
+        },
+        {
+          "seed": 1349,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 31.87,
+          "vitality": 66,
+          "casts": 19,
+          "crossBearingHits": 11,
+          "etchings": [
+            "fork",
+            "echo",
+            "range"
+          ]
+        },
+        {
+          "seed": 1482,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 39.17,
+          "vitality": 64,
+          "casts": 29,
+          "crossBearingHits": 12,
+          "etchings": [
+            "fork",
+            "echo",
+            "snare"
+          ]
+        },
+        {
+          "seed": 1615,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 30.17,
+          "vitality": 90,
+          "casts": 17,
+          "crossBearingHits": 11,
+          "etchings": [
+            "fork",
+            "mend",
+            "range"
+          ]
+        },
+        {
+          "seed": 1748,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 32.93,
+          "vitality": 66,
+          "casts": 20,
+          "crossBearingHits": 12,
+          "etchings": [
+            "range",
+            "fork",
+            "echo"
+          ]
+        },
+        {
+          "seed": 1881,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 31.1,
+          "vitality": 42,
+          "casts": 20,
+          "crossBearingHits": 14,
+          "etchings": [
+            "fork",
+            "range",
+            "echo"
+          ]
+        },
+        {
+          "seed": 2014,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 29.98,
+          "vitality": 66,
+          "casts": 19,
+          "crossBearingHits": 12,
+          "etchings": [
+            "echo",
+            "fork",
+            "wake"
+          ]
+        },
+        {
+          "seed": 2147,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 31.42,
+          "vitality": 66,
+          "casts": 19,
+          "crossBearingHits": 14,
+          "etchings": [
+            "range",
+            "fork",
+            "echo"
+          ]
+        },
+        {
+          "seed": 2280,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 32.23,
+          "vitality": 66,
+          "casts": 21,
+          "crossBearingHits": 12,
+          "etchings": [
+            "fork",
+            "echo",
+            "range"
+          ]
+        },
+        {
+          "seed": 2413,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 36.02,
+          "vitality": 60,
+          "casts": 26,
+          "crossBearingHits": 10,
+          "etchings": [
+            "echo",
+            "range",
+            "snare"
+          ]
+        },
+        {
+          "seed": 2546,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 31.37,
+          "vitality": 66,
+          "casts": 19,
+          "crossBearingHits": 9,
+          "etchings": [
+            "fork",
+            "range",
+            "echo"
+          ]
+        },
+        {
+          "seed": 2679,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 31.28,
+          "vitality": 66,
+          "casts": 20,
+          "crossBearingHits": 10,
+          "etchings": [
+            "echo",
+            "mend",
+            "fork"
+          ]
+        },
+        {
+          "seed": 2812,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 31.45,
+          "vitality": 66,
+          "casts": 21,
+          "crossBearingHits": 12,
+          "etchings": [
+            "echo",
+            "range",
+            "fork"
+          ]
+        },
+        {
+          "seed": 2945,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 35.72,
+          "vitality": 42,
+          "casts": 23,
+          "crossBearingHits": 9,
+          "etchings": [
+            "fork",
+            "range",
+            "echo"
+          ]
+        },
+        {
+          "seed": 3078,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 32.93,
+          "vitality": 66,
+          "casts": 22,
+          "crossBearingHits": 10,
+          "etchings": [
+            "echo",
+            "fork",
+            "range"
+          ]
+        },
+        {
+          "seed": 3211,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 34.68,
+          "vitality": 66,
+          "casts": 23,
+          "crossBearingHits": 11,
+          "etchings": [
+            "fork",
+            "echo",
+            "range"
+          ]
+        },
+        {
+          "seed": 3344,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 29.95,
+          "vitality": 66,
+          "casts": 18,
+          "crossBearingHits": 13,
+          "etchings": [
+            "fork",
+            "echo",
+            "range"
+          ]
+        },
+        {
+          "seed": 3477,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 34.18,
+          "vitality": 42,
+          "casts": 23,
+          "crossBearingHits": 9,
+          "etchings": [
+            "fork",
+            "echo",
+            "range"
+          ]
+        },
+        {
+          "seed": 3610,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 30.73,
+          "vitality": 66,
+          "casts": 20,
+          "crossBearingHits": 14,
+          "etchings": [
+            "fork",
+            "echo",
+            "range"
+          ]
+        },
+        {
+          "seed": 3743,
+          "firstOuterCourt": "orchard",
+          "outcome": "won",
+          "seconds": 36.6,
+          "vitality": 66,
+          "casts": 26,
+          "crossBearingHits": 11,
+          "etchings": [
+            "echo",
+            "range",
+            "fork"
+          ]
+        },
+        {
+          "seed": 3876,
+          "firstOuterCourt": "archive",
+          "outcome": "won",
+          "seconds": 33.28,
+          "vitality": 66,
+          "casts": 21,
+          "crossBearingHits": 12,
+          "etchings": [
+            "range",
+            "wake",
+            "echo"
+          ]
+        }
+      ]
+    }
+  }
+}
