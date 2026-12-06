@@ -12,9 +12,9 @@ The release verifier checks the esbuild input graph for bundled third-party code
 |---|---|
 | Character and shell geometry, pose animation | src/actors.ts and src/mesh.ts |
 | Courts, bridges, foliage, tide tables, bower, instruments, boat | src/architecture.ts and src/landmarks.ts |
-| Sea, sky, light response, thread, marks and effects | src/render.ts |
+| Sea, sky, light response, thread, marks, hazard paint and effects | src/render.ts, src/danger.ts and src/effects.ts |
 | Mineral grain, flow noise and engraved icons | scripts/art.py |
-| Isometric coast, depth plate and title view | Browser render from the project geometry via scripts/bake.mjs |
+| Isometric coast, depth, cutaway patches and title view | Browser render from the project geometry via scripts/bake.mjs |
 | Music and ambience | scripts/score.py |
 | Interactive sounds | src/audio.ts |
 | Game interface, text and type layout | src/ui.ts, src/locale.ts and public/style.css |

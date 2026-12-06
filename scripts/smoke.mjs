@@ -4,6 +4,7 @@ import {browserSession,click,read,until} from './browser.mjs';
 import {restore} from './scenes.mjs';
 import {fixtures} from './fixtures.ts';
 const f=fixtures(),s=await browserSession({width:1152,height:720}),p=s.page,checks=[];
+console.log('Browser '+s.browser.version());
 const check=(name)=>{checks.push(name);console.log('PASS '+name);};
 try{
  await p.goto(s.base+'?diagnostics=1&seed=1729');await p.locator('body[data-ready=true]').waitFor();await p.locator('h1').waitFor();

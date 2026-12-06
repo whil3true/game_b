@@ -20,7 +20,7 @@ const newSeed=()=>seedArg&&/^[0-9]{1,10}$/.test(seedArg)?Number(seedArg)>>>0:cry
 let pressed:Input={x:0,z:0},cursor:Vec|null=null;
 const keys=new Set<string>();
 let accum=0,last=0,displayTime=0,uiClock=0,saveClock=0,steps=0,walkClock=0,freeze=0,foreground=true;
-const stats={totalActiveMs:0,ms:[] as number[],activeMs:[] as number[],cpuMs:[] as number[],draws:0,triangles:0,maxDraws:0,maxTriangles:0,renderer:'',loadMs:0,frames:0};
+const stats={activeFrames:0,totalActiveMs:0,ms:[] as number[],activeMs:[] as number[],cpuMs:[] as number[],draws:0,triangles:0,maxDraws:0,maxTriangles:0,renderer:'',loadMs:0,frames:0};
 const diagnostic=query.has('diagnostics'),manualBench=query.has('benchmark');
 let benchmark:DesktopBenchmark|undefined,gpu:GpuTimers|undefined;
 let visiblePeak=0,minDrawingWidth=Infinity,maxDrawingWidth=0;
@@ -152,7 +152,7 @@ function animate(now:number){
       if(stats.frames%30===0)visiblePeak=Math.max(visiblePeak,stage.visibleDrawables());
       visitedDuringSample.add(run.area);
       if(diagnostic){
-        stats.totalActiveMs+=elapsed*1000;stats.activeMs.push(elapsed*1000);stats.cpuMs.push(cpu);
+        stats.activeFrames++;stats.totalActiveMs+=elapsed*1000;stats.activeMs.push(elapsed*1000);stats.cpuMs.push(cpu);
         stats.maxDraws=Math.max(stats.maxDraws,stats.draws);stats.maxTriangles=Math.max(stats.maxTriangles,stats.triangles);
         if(stats.activeMs.length>12000){stats.activeMs.shift();stats.cpuMs.shift();}
       }
@@ -172,6 +172,10 @@ try{
   if(diagnostic){
     if(query.has('recording'))Object.defineProperty(window,'tideglassAudioStream',{value:()=>sound.recordingStream()});
     const gl=stage.renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info');stats.renderer=info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+    Object.defineProperty(window,'tideglassFramesSince',{value:(start:number)=>{
+      const oldest=stats.activeFrames-stats.activeMs.length,offset=Math.max(0,start-oldest);
+      return {first:Math.max(start,oldest),end:stats.activeFrames,frameMs:stats.activeMs.slice(offset),cpuMs:stats.cpuMs.slice(offset)};
+    }});
     Object.defineProperty(window,'tideglassReadout',{value:(history=true)=>({run:run?structuredClone(run):null,screen,steps,audio:sound.diagnostics(),stats:history?structuredClone(stats):{...stats,ms:[],activeMs:[],cpuMs:[]},cursor,
       actors:run?run.enemies.filter(e=>e.hp>0).map(e=>({id:e.id,...stage.project(e,.72)})):[],playerScreen:run?stage.project(run.player,.7):null,
       places:courts.map(c=>stage.project(c,.2)),memory:memoryReading(),performanceSample:{courts:[...visitedDuringSample],visiblePeak,gpuMs:history?gpu?.samples.slice()??[]:[],widthRange:[minDrawingWidth,maxDrawingWidth]},cover:stage.cut.windows.map(w=>w.w),drawing:[stage.canvas.width,stage.canvas.height]})});

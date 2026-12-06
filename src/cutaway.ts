@@ -9,6 +9,7 @@ export const cutFragment=`
  uniform vec4 cutWindows[2];
  uniform float viewportAspect;
  float cutWeight(vec2 screen){
+   if(max(cutWindows[0].w,cutWindows[1].w)<.01)return 0.;
    float weight=0.;
    for(int i=0;i<2;i++){
      vec4 w=cutWindows[i];vec2 d=(screen-w.xy)*vec2(viewportAspect,1.);
