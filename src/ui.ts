@@ -67,7 +67,7 @@ export class UI{
       const prompt=promptAt(r),i=document.getElementById('interaction')!;i.hidden=!prompt;if(prompt)set('interaction','E   '+t[prompt]);
       let hint:Word|null=null;
       if(r.player.casts===0&&r.area===0&&foes.length)hint='hintMove';
-      else if(r.player.returns===0&&r.area===0&&foes.length&&r.player.casts>0)hint='hintRecall';
+      else if(!(r.crossings||0)&&r.area===0&&foes.length&&r.player.casts>0)hint='hintRecall';
       else if((foes.some(e=>armoured(e))||r.area===0&&r.spindle&&foes.length>0)&&!(r.crossings||0))hint='crossHint';
       else if(foes.length&&r.player.charge===3&&r.time<54)hint='hintCharge';
       else if(foes.length===0&&!r.tuned.includes(r.area))hint='hintTune';

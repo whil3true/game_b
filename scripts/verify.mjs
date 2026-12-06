@@ -14,7 +14,7 @@ for(const f of files){
   if(extname(f)==='.js')assert.doesNotMatch(b.toString(),/https?:\/\/(?:localhost|127\.0\.0\.1)/i);
 }
 for(const f of [...await walk('public'),...await walk('src')]){assert.ok(!forbidden.test(f));if(/\.(?:ts|html|css)$/.test(f))assert.doesNotMatch(await readFile(f,'utf8'),vectorText);}
-for(const f of ['index.html','game.js','style.css','fonts.css','art/coast.webp','art/sounding.png','art/frontispiece.webp','sound/undertow.ogg','sound/chartroom.ogg','sound/soundings.ogg','licenses/three.txt','licenses/cormorant-garamond.txt','licenses/ibm-plex-mono.txt','THIRD_PARTY_NOTICES.md'])assert.ok((await stat('dist/'+f)).size>0,f);
+for(const f of ['index.html','game.js','style.css','fonts.css','art/coast.webp','art/sounding.png','art/frontispiece.webp','art/coast-cut.webp','art/sounding-cut.png','art/cover-field.png','sound/undertow.ogg','sound/chartroom.ogg','sound/soundings.ogg','licenses/three.txt','licenses/cormorant-garamond.txt','licenses/ibm-plex-mono.txt','THIRD_PARTY_NOTICES.md'])assert.ok((await stat('dist/'+f)).size>0,f);
 const assets=await readFile('dist/art/sounding.png');assert.equal(assets.readUInt32BE(16),4096);assert.equal(assets.readUInt32BE(20),3072);
 const meta=JSON.parse(await readFile('artifacts/bundle-inputs.json','utf8')),runtime=Object.keys(meta.inputs).filter(k=>k.includes('node_modules'));
 assert.ok(runtime.length>0&&runtime.every(k=>k.startsWith('node_modules/three/')),'unexpected shipped code '+runtime);

@@ -159,7 +159,7 @@ export function buildCourt(p:Clay,c:Court){
   const s=stations[c.id];instrument(p,s.x,y+.032,s.z,1);
   for(const b of blocks.filter(v=>v.court===c.id)){
     if(b.kind==='tree')tree(p,b.x,y,b.z,1.11,rd);
-    else column(p,b.x,y,b.z,.65+rd()*1.5,true);
+    else {rd();p.profile(b.x,y-.02,b.z,[[0,.79,.79],[.16,.81,.81],[.22,.72,.72]],8,[C.darkstone,C.grout,C.stone],Math.PI/8);}
     grasses(p,b.x+.40,y+.03,b.z+.31,.53,rd);
   }
   for(let i=0;i<34;i++){
@@ -173,7 +173,11 @@ export function buildCourt(p:Clay,c:Court){
     const x=c.x+Math.cos(a)*c.rx*f,z=c.z+Math.sin(a)*c.rz*f;
     if(!bridges.some(b=>[b.start,b.end].some(v=>Math.hypot(x-v.x,z-v.z)<2.5)))shoreFlowers(p,x,y+.035,z,.74+rd()*.43,j+117*c.id);
   }
-  for(const [x,z,r,angle,height,missing] of courtArches[c.id])arch(p,c.x+x,y,c.z+z,r,height,angle,missing);
+  // The cutaway leaves the support sockets on the playable deck.
+  for(const [x,z,r,angle] of courtArches[c.id])for(const side of [-1,1]){
+    const xx=c.x+x+side*r*Math.cos(angle),zz=c.z+z-side*r*Math.sin(angle);
+    p.profile(xx,y-.02,zz,[[0,.79,.79],[.16,.81,.81],[.22,.72,.72]],8,[C.darkstone,C.grout,C.stone],Math.PI/8);
+  }
   if(c.id===0){
     chartHouse(p,c.x+2.15,y-.30,c.z-9.60,1.14,.36);
     quayTools(p,c.x-4.25,y-1.10,c.z+8.45,-.58);boat(p,c.x-5.3,-1.62,c.z+10.55,1.83,.77);
@@ -203,6 +207,11 @@ export function buildCourt(p:Clay,c:Court){
     p.profile(w.x,y,w.z,[[0,.63,.63],[.12,.67,.67],[.28,.45,.45],[.49,.62,.62],[.58,.60,.60]],10,[C.grout,C.pale,C.copper,C.brass]);
     p.arc(w.x,y+.585,w.z,.04,.04,.46,0,TAU,C.mint,24);
   }
+}
+export function courtCover(p:Clay,c:Court){
+  for(const [x,z,r,angle,height,missing] of courtArches[c.id])arch(p,c.x+x,c.h,c.z+z,r,height,angle,missing);
+  const rd=rng(391+c.id);
+  for(const b of blocks.filter(v=>v.court===c.id&&v.kind==='column'))column(p,b.x,c.h,b.z,.80+rd()*1.32,true);
 }
 export function buildBridge(p:Clay,b:typeof bridges[number]){
   const a=b.start,e=b.end,dx=e.x-a.x,dz=e.z-a.z,len=Math.hypot(dx,dz),nx=-dz/len,nz=dx/len;

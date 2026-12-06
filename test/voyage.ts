@@ -3,13 +3,13 @@ import { stations, dist, walkable, type Vec } from '../src/world';
 type Style='weave'|'chime'|'direct';
 const cell=.65;
 const directions=[[1,0],[-1,0],[0,1],[0,-1],[-1,-1],[-1,1],[1,-1],[1,1]];
-export function route(a:Vec,b:Vec,tuned:number[]):Vec[]{
+export function route(a:Vec,b:Vec,tuned:number[],arrival=1.70):Vec[]{
   const sx=Math.round(a.x/cell),sz=Math.round(a.z/cell);
   const tag=(x:number,z:number)=>(x+120)*256+z+120;
   const start=tag(sx,sz),queue=[{x:sx,z:sz,id:start}],seen=new Map<number,number>([[start,-1]]);
   let end=-1;
   for(let i=0;i<queue.length;i++){
-    const v=queue[i];if(dist({x:v.x*cell,z:v.z*cell},b)<1.70){end=v.id;break;}
+    const v=queue[i];if(dist({x:v.x*cell,z:v.z*cell},b)<arrival){end=v.id;break;}
     for(const [dx,dz] of directions){
       const x=v.x+dx,z=v.z+dz,id=tag(x,z);if(seen.has(id))continue;
       if(!walkable({x:x*cell,z:z*cell},tuned,.37)||!walkable({x:(v.x+dx*.5)*cell,z:(v.z+dz*.5)*cell},tuned,.35))continue;
@@ -62,14 +62,17 @@ export function voyage(seed:number,style:Style,east=false,sample=false){
       keep('reward');const pick=(style==='chime'?['echo','fork','range']:style==='weave'?['wake','mend','snare']:['range','fork','snare']).find(k=>r.choices.includes(k as typeof r.choices[number]));
       choose(r,pick as typeof r.choices[number]||r.choices[0]);continue;
     }
-    const input=pilot.input(r);if(input.pulse)keep('chime');const events=tick(r,input,stepTime);
-    if(r.spindle?.mode==='anchored'&&localEnemies(r).length)keep('line');
+    const input=pilot.input(r);if(input.pulse)keep('chime');
+    const beforeCross=sample&&!samples.returnProof&&r.spindle?.mode==='back'&&r.spindle.crossed?structuredClone(r):null;
+    const events=tick(r,input,stepTime);
+    if(beforeCross&&events.some(e=>e.kind==='break'))samples.returnProof=beforeCross;
+    if(r.spindle?.mode==='anchored'&&!crossBearing(r)&&localEnemies(r).length)keep('line');
     if(events.some(e=>e.kind==='hit')&&r.spindle)keep('impact');
     if(r.area===1&&localEnemies(r).length>1)keep('archiveFight');
     if(r.area===1&&promptAt(r)==='tune')keep('archive');
     if(r.area===2&&localEnemies(r).length>1)keep('orchardFight');
     if(r.area===2&&promptAt(r)==='tune')keep('orchard');
-    if(r.spindle?.mode==='anchored'&&crossBearing(r)&&localEnemies(r).some(e=>e.mark>0))keep('gold');
+    if(r.area!==0&&r.spindle?.mode==='anchored'&&crossBearing(r)&&dist(r.player,r.spindle)>4&&localEnemies(r).some(e=>e.mark>0))keep('gold');
     if(r.area===3){
       const boss=localEnemies(r).find(e=>e.kind==='regent');
       if(boss){

@@ -135,6 +135,7 @@ function updateSpindle(r:Run,dt:number,out:Effect[]){
       const across=resonant&&s.crossed;
       const guarded=armoured(e);
       if(resonant){e.mark=0;s.marks++;p.charge=Math.min(3,p.charge+(across?2:guarded?0:1));p.returns++;}
+      if(resonant&&!guarded&&!across)event(out,'resonate',e);
       if(across){e.open=2.1;r.crossings=(r.crossings||0)+1;event(out,'break',e);}
       if(resonant&&guarded&&!across){
         // A straight return rings against the shut plate. Its answering note can be evaded.
@@ -215,7 +216,7 @@ function release(r:Run,e:Enemy,out:Effect[]){
 function enemyTick(r:Run,e:Enemy,dt:number,out:Effect[]){
   e.open=Math.max(0,(e.open||0)-dt);e.hurt=Math.max(0,e.hurt-dt*4.8);e.action=Math.max(0,e.action-dt*3.6);e.mark=Math.max(0,e.mark-dt);e.slow=Math.max(0,e.slow-dt);e.marked=e.mark>0;e.moving=0;
   if(e.mode==='down'){e.timer-=dt;e.dead=clamp(1-e.timer/.47,0,1);return;}
-  if(e.home===0&&(r.openingAt===null||e.id===2&&!r.player.returns&&r.time-(r.openingAt??0)<5.5)){e.wind=0;return;}
+  if(e.home===0&&(r.openingAt===null||e.id===2&&!r.crossings&&r.time-(r.openingAt??0)<5.5)){e.wind=0;return;}
   if(!inside(courts[e.home],r.player,-3.3)){e.wind=0;e.mode='hunt';e.timer=Math.max(.35,e.timer);return;}
   if(e.stun>0){e.stun-=dt;if(e.kind!=='regent'||e.mode!=='tell')return;}
   const p=r.player,range=dist(e,p),heading=Math.atan2(p.x-e.x,p.z-e.z),st=stats[e.kind];

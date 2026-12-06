@@ -63,7 +63,7 @@ export class Sound {
     if(kind==='tide'){this.breath(300,1700,.48,.42,'lowpass');this.tone(138.59,69.30,.64,.27);this.tone(207.65,103.83,.57,.17,'triangle',.13);return;}
     if(kind==='shot'){this.breath(740,1950,.26,.27);this.tone(165,260,.24,.14,'triangle');return;}
     if(kind==='lose'){[220,185,146,110].forEach((n,i)=>this.tone(n,n*.996,.95,.18,'triangle',i*.18));return;}
-    const notes=kind==='break'?[392,587.33,783.99]:kind==='win'?[293.66,369.99,440,587.33]:kind==='tune'||kind==='choose'?[293.66,440,587.33]:kind==='burst'?[146.83,293.66,440,659.26]:kind==='heal'?[369.99,554.36]:kind==='catch'?[440,659.26]:kind==='snare'?[392,523.25]:kind==='error'?[120]:[587.33];
+    const notes=kind==='resonate'?[329.63,493.88]:kind==='break'?[392,587.33,783.99]:kind==='win'?[293.66,369.99,440,587.33]:kind==='tune'||kind==='choose'?[293.66,440,587.33]:kind==='burst'?[146.83,293.66,440,659.26]:kind==='heal'?[369.99,554.36]:kind==='catch'?[440,659.26]:kind==='snare'?[392,523.25]:kind==='error'?[120]:[587.33];
     notes.forEach((n,i)=>{this.tone(n,n*.997,.44+(notes.length*.09),.18,'sine',i*.065);this.tone(n*2.72,n*2.69,.20,.048,'sine',i*.065);});
   }
 }

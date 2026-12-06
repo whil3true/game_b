@@ -7,7 +7,7 @@ export async function browserSession(viewport={width:1280,height:720},extra={}){
   const flags=['--disable-dev-shm-usage','--enable-unsafe-swiftshader'];
   if(process.env.SOFTWARE_GL==='1')flags.push('--use-gl=angle','--use-angle=swiftshader');
   let browser;
-  try{browser=await chromium.launch({executablePath,args:flags,headless:true});}catch(e){server.close();throw e;}
+  try{browser=await chromium.launch({executablePath,args:flags,headless:process.env.HEADED!=='1'});}catch(e){server.close();throw e;}
   const context=await browser.newContext({viewport,deviceScaleFactor:1,locale:'en-US',...extra});
   const page=await context.newPage();page.setDefaultTimeout(45000);
   const errors=[];

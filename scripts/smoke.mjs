@@ -26,9 +26,13 @@ try{
  const paused=await read(p);await p.waitForTimeout(140);assert.equal((await read(p)).run.time,paused.run.time);
  await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await click(p,'title');await p.reload();await click(p,'continue');
  assert.equal((await read(p)).run.seed,1729);assert.ok((await read(p)).run.player.casts>0);check('Atlas, resize, focus pause and saved continuation');
+ await restore(p,s.base,f.returnProof,'ru');await p.locator('.combat-call.break').waitFor({timeout:10000});
+ assert.equal(await p.locator('.combat-call.break').first().textContent(),'Золотой возврат');check('Localized first cross-bearing contact at the target');
  await restore(p,s.base,f.reward,'ru');await p.locator('body[data-screen=reward]').waitFor();assert.equal(await p.locator('.rewards button').count(),3);
  await p.keyboard.press('1');await p.locator('body[data-screen=play]').waitFor();assert.equal((await read(p)).run.perks.length,1);check('Restored reward and keyboard etching choice');
  await restore(p,s.base,f.second);await p.locator('.boss:not([hidden])').waitFor();assert.ok((await read(p)).run.chorus);check('Second-phase Regent with escorts');
+ await restore(p,s.base,f.coverFight);await until(p,()=>window.tideglassReadout(false).cover[0]>.5);
+ assert.equal(await p.locator('.coast-window').isVisible(),true);check('Live Crown fight and cutaway beneath an arch');
  await restore(p,s.base,f.finish);await p.keyboard.press('e');await p.locator('body[data-screen=won]').waitFor();await click(p,'retry');assert.equal((await read(p)).run.seed,1729);assert.equal((await read(p)).run.tuned.length,0);check('Final instrument, victory and seeded retry');
  await restore(p,s.base,f.nearLoss);await p.locator('body[data-screen=lost]').waitFor();await click(p,'title');assert.equal(await p.locator('[data-act=continue]').count(),0);check('Defeat and consumed save');
  assert.deepEqual(s.errors,[]);check('Clean browser console and asset loading');

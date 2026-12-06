@@ -1,15 +1,16 @@
+import {Cutaway, cutFragment} from './cutaway';
 import {spillwayFlow} from './landmarks';
 import { DangerPaint } from './danger';
 import { BurstPool } from './effects';
 import { CoastPlate } from './plate';
 import * as T from 'three';
 import { palette as C, sculpt } from './mesh';
-import { buildCourt, buildBridge, offshore } from './architecture';
+import { buildCourt, buildBridge, courtCover, offshore } from './architecture';
 import { courts, bridges, stations, TAU, deckHeight, rng, bridgeOpen, type Vec } from './world';
 import { Puppet, type Pose, type Species } from './actors';
 
 export type ViewActor=Vec & { id:number; kind:Species; facing:number; stride:number; moving:number; action:number; wind:number; hurt:number; dead:number; dash:number; opened?:boolean; marked:boolean };
-export type Effect={kind:'break'|'hit'|'burst'|'cast'|'dash'|'catch'|'tune'|'snare'|'heal'|'harm'|'fall'|'shot'|'tide'|'parry';x:number;z:number;angle?:number;n?:number};
+export type Effect={kind:'break'|'hit'|'burst'|'cast'|'dash'|'catch'|'tune'|'snare'|'heal'|'harm'|'fall'|'shot'|'tide'|'parry'|'resonate';x:number;z:number;angle?:number;n?:number};
 export type Warning=Vec & {kind:'ring'|'lane'|'disc';size:number;width?:number;angle:number;progress:number};
 export type ViewFrame={player:ViewActor;foes:ViewActor[];spool:(Vec & {state:string})|null; shots:(Vec & {delay?:number;source?:string})[];warnings:Warning[];tuned:number[];time:number};
 const skyVert='varying vec3 vWorld;void main(){vWorld=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
@@ -89,6 +90,8 @@ export class Stage {
   camera:T.Camera=this.titleCam;
   private focus=new T.Vector3(0,0,12);
   readonly stillLife=new T.Group();
+  readonly foreground=new T.Group();
+  readonly cut:Cutaway;
   private people=new Map<number,Person>();
   private shared=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map:tiled('salt',true)});
   private groundShade=shadowMat();
@@ -132,10 +135,12 @@ export class Stage {
   private software=false;
   private kick=0;
   private sight=new T.Vector3();
+  private frustum=new T.Frustum();
+  private projection=new T.Matrix4();
   private random=rng(5213);
   detail:'full'|'target';
   constructor(public canvas:HTMLCanvasElement,detail:'full'|'target'='full',baking=false){
-    this.detail=detail;
+    this.detail=detail;this.cut=new Cutaway(!baking);
     this.renderer=new T.WebGLRenderer({canvas,antialias:baking||this.nativeAA(),alpha:true,powerPreference:'high-performance'});
     const gl=this.renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info');
     this.software=!!info&&/swiftshader|llvmpipe|lavapipe|software|basic render driver|\bwarp\b/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
@@ -146,7 +151,7 @@ export class Stage {
     this.sky=new T.Mesh(new T.SphereGeometry(160,28,12),new T.ShaderMaterial({vertexShader:skyVert,fragmentShader:skyFrag,side:T.BackSide,depthWrite:false}));this.sky.renderOrder=-5;this.scene.add(this.sky);
     this.sea=new T.ShaderMaterial({vertexShader:seaVert,fragmentShader:seaFrag,uniforms:{clock:{value:0},noiseMap:{value:tiled('current')}}});
     const seaMesh=new T.Mesh(new T.PlaneGeometry(400,400).rotateX(-Math.PI/2),this.sea);seaMesh.position.y=-1.87;this.water=seaMesh;this.scene.add(seaMesh);
-    this.scene.add(this.stillLife,this.spray);this.particles=new BurstPool(this.scene,this.dotGeo,this.torusGeo);
+    this.stillLife.add(this.foreground);this.scene.add(this.stillLife,this.spray);this.particles=new BurstPool(this.scene,this.dotGeo,this.torusGeo);
     this.shared.onBeforeCompile=shader=>{
       shader.vertexShader='attribute float finish; varying float metal; varying vec3 worldN; varying vec3 worldP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n metal=finish; worldN=normalize(mat3(modelMatrix)*normal);worldP=(modelMatrix*vec4(position,1.)).xyz;');
       shader.fragmentShader='varying float metal; varying vec3 worldN; varying vec3 worldP;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','vec3 nn=normalize(worldN)*(gl_FrontFacing?1.:-1.);vec3 vv=normalize(cameraPosition-worldP);float gloss=pow(max(0.,dot(nn,normalize(vv+normalize(vec3(-.60,.79,-.26))))),22.);float rim=pow(1.-abs(dot(nn,vv)),3.);outgoingLight+=metal*(vec3(.69,.46,.18)*gloss+vec3(.045,.078,.073)*rim);\n#include <opaque_fragment>');
@@ -156,8 +161,17 @@ export class Stage {
     const sc=this.sun.shadow.camera;sc.left=-40;sc.right=40;sc.top=42;sc.bottom=-42;sc.far=104;
     this.sun.shadow.mapSize.set(2048,2048);this.sun.shadow.bias=-.00032;this.sun.shadow.normalBias=.028;
     this.scene.add(this.sun,this.sun.target);
+    const coverMaterial=this.shared.clone(),lighting=this.shared.onBeforeCompile.bind(this.shared);
+    coverMaterial.customProgramCacheKey=()=> 'cutaway-masonry';
+    coverMaterial.onBeforeCompile=(shader,renderer)=>{
+      lighting(shader,renderer);
+      shader.uniforms.cutWindows={value:this.cut.windows};shader.uniforms.viewportAspect=this.cut.aspect;shader.uniforms.drawingSize=this.cut.buffer;
+      shader.fragmentShader='uniform vec2 drawingSize;\n'+cutFragment+shader.fragmentShader.replace('#include <clipping_planes_fragment>',
+        '#include <clipping_planes_fragment>\nfloat fade=cutWeight(gl_FragCoord.xy/drawingSize);float grain=fract(dot(mod(floor(gl_FragCoord.xy),4.),vec2(.1875,.6875))+.03125);if(fade>grain)discard;');
+    };
     for(const c of (detail==='target'?[courts[0]]:courts)){
       this.stillLife.add(sculpt(this.shared,p=>buildCourt(p,c),c.id+77));
+      this.foreground.add(sculpt(coverMaterial,p=>courtCover(p,c),c.id+371));
     }
     for(const b of bridges){
       if(detail==='full')this.stillLife.add(sculpt(this.shared,p=>buildBridge(p,b)));
@@ -196,13 +210,13 @@ export class Stage {
   resize(){
     const w=Math.max(1,this.canvas.clientWidth),h=Math.max(1,this.canvas.clientHeight);this.aspect=w/h;
     const max=this.quality==='low'?this.scaleLow:this.quality==='medium'?1:1.55;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,max));this.renderer.setSize(w,h,false);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,max));this.renderer.setSize(w,h,false);this.cut.aspect.value=this.aspect;this.cut.buffer.value.set(this.canvas.width,this.canvas.height);
     this.titleCam.aspect=this.aspect;this.titleCam.updateProjectionMatrix();this.gameCam.updateProjectionMatrix();
   }
   setQuality(q:string){
     this.quality=q==='auto'?(this.software?'low':'high'):q;
     this.frameCount=this.frameSum=0;this.scaleLow=.70;this.usePlate=this.quality==='low';
-    if(this.usePlate&&!this.plate){this.plate=new CoastPlate(this.canvas);this.scene.add(this.plate.mesh);}
+    if(this.usePlate&&!this.plate){this.plate=new CoastPlate(this.canvas,this.cut);this.scene.add(this.plate.mesh);}
     this.renderer.shadowMap.enabled=this.quality!=='low';this.renderer.shadowMap.needsUpdate=true;
     this.wind.visible=this.quality!=='low';this.resize();
   }
@@ -237,7 +251,17 @@ export class Stage {
     vector.set(p.x,deckHeight(p)+y,p.z).project(this.camera);
     return {x:(vector.x*.5+.5)*this.canvas.clientWidth,y:(.5-vector.y*.5)*this.canvas.clientHeight};
   }
-  snap(){this.lastFocus=true;this.kick=0;this.particles.clear();}
+  visibleDrawables(){
+    this.frustum.setFromProjectionMatrix(this.projection.multiplyMatrices(this.camera.projectionMatrix,this.camera.matrixWorldInverse));
+    let count=0;
+    this.scene.traverseVisible(o=>{
+      if(o instanceof T.InstancedMesh&&o.count===0)return;
+      if(o instanceof T.Sprite){if(this.frustum.intersectsSprite(o))count++;}
+      else if((o instanceof T.Mesh||o instanceof T.Points)&&(!o.frustumCulled||this.frustum.intersectsObject(o)))count++;
+    });
+    return count;
+  }
+  snap(){this.cut.clear();this.lastFocus=true;this.kick=0;this.particles.clear();}
   effects(events:Effect[]){
     for(const e of events){
       this.particles.emit(e);if(e.kind==='harm')this.kick=.105;
@@ -264,6 +288,7 @@ export class Stage {
       }else{this.titleCam.position.set(f.player.x+3.68,deckHeight(f.player)+2.4,f.player.z+4.4);this.titleCam.lookAt(f.player.x,deckHeight(f.player)+1.02,f.player.z);}
     }
     this.camera.updateMatrixWorld();this.sky.position.copy(this.camera.position);
+    if(mode==='game')this.cut.update(f.player,f.foes,this.camera,dt);else this.cut.clear();
     const baked=!!(this.usePlate&&this.plate?.ready&&mode==='game');
     if(this.plate){
       this.plate.mesh.visible=baked;this.plate.back.hidden=!baked;this.canvas.classList.toggle('over-coast',baked);

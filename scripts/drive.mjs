@@ -20,7 +20,7 @@ export class Driver{
    for(const k of keys)if(!this.held.has(k)){await this.page.keyboard.down(k);this.held.add(k);}
  }
  async step(){
-   const data=await this.page.evaluate(()=>{const a=window.tideglassReadout();return {run:a.run,screen:a.screen,actors:a.actors,steps:a.steps};});
+   const data=await this.page.evaluate(()=>{const a=window.tideglassReadout(false);return {run:a.run,screen:a.screen,actors:a.actors,steps:a.steps};});
    const {run:r,screen,actors}=data,p=r?.player;
    if(screen!=='play'){
      await this.move(0,0);

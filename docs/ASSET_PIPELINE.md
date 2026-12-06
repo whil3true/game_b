@@ -2,17 +2,17 @@
 
 ## Source geometry and movement
 
-The mesh authoring functions create bevelled stone courses, radial sectors, swept profiles, tapered spars, sails and toroidal instrument rims. Static details are batched by court. The keeper has jointed legs, arms, helmet, mantle and trailing fabric. Skitter claws move out of phase. Rays flap their sail membranes, bell wardens compress before a shockwave, and the Regent's nacre chambers open around a luminous heart. Pose changes are driven by simulation state. A depth-tested keeper silhouette keeps the player readable behind tall objects.
+The mesh authoring functions create bevelled stone courses, radial sectors, swept profiles, tapered spars, sails and toroidal instrument rims. Static details are batched by court. The keeper has jointed legs, arms, helmet, mantle and trailing fabric. Skitter claws move out of phase. Rays flap their sail membranes, bell wardens compress before a shockwave, and the Regent's nacre chambers open around a luminous heart. Pose changes are driven by simulation state. A local cutaway reveals the keeper and nearby opponents behind removable masonry. The silhouette follows the hidden joints along the remaining solid edges.
 
 ## Raster production
 
-Run `python3 scripts/art.py` with NumPy and Pillow to rebuild grain, current noise and engraved plates. The maintained images are committed. For changed world geometry run `npm run art:bake` with Node, a compatible Chromium, Python and Pillow, followed by `npm run build`. The baker renders the project's actual scene in 16 colour tiles and 16 16-bit depth tiles, then stitches a 4096 × 3072 WebP and a lossless depth PNG. The blue depth channel identifies water. The 1920 × 1080 title plate comes from the title camera. Renderer versions can change antialiasing at edges.
+Run `python3 scripts/art.py` with NumPy and Pillow to rebuild grain, current noise and engraved plates. The maintained images are committed. For changed world geometry run `npm run art:bake` with Node, a compatible Chromium, Python and Pillow, followed by `npm run build`. The baker renders the project's actual scene in 16 colour and 16 packed 16-bit depth tiles per visibility state. A second pass removes upper arch and column geometry. The stitcher produces the 4096 × 3072 coast, its depth, a sparse transparent colour and depth patch, and a 768 × 576 field that identifies obstructing masonry. The blue depth channel identifies water. The 1920 × 1080 title plate comes from the title camera. Renderer versions can change antialiasing at edges.
 
 The Fine and Standard presets render geometry live. The Performance preset places the colour plate and a water-only glint mask in the browser compositor. Its WebGL pass reprojects the matching depth plate and renders the keeper, enemies, weapons, hazards and interactive effects as live 3D geometry. Auto selects the performance path for detected software drivers. Title art on that path is the in-engine still.
 
 ## Music and interaction
 
-Run `python3 scripts/score.py` with NumPy and FFmpeg. A twelve-bar score is rendered as two stereo arrangements. Layered partials, damped plucks, bowed notes, filtered wind and a separate percussion loop produce the chart room, exploration and battle mix. Web Audio synthesizes transient effects, footsteps and tuned responses. Output uses local Ogg Vorbis. Player input unlocks the audio context. Pausing, focus changes and music transitions are managed by src/audio.ts.
+Run `python3 scripts/score.py` with NumPy and FFmpeg. A twelve-bar score is rendered as two stereo arrangements and a synchronized battle percussion stem. Layered partials, damped plucks, bowed notes, filtered wind and a separate percussion loop produce the chart room, exploration and battle mix. Web Audio synthesizes transient effects, footsteps and tuned responses. Output uses local Ogg Vorbis. Player input unlocks the audio context. Pausing, focus changes and music transitions are managed by src/audio.ts.
 
 ## Verification assets
 

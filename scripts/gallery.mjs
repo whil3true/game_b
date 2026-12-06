@@ -19,6 +19,11 @@ try{
  if(f.undertow){await restore(p,s.base,f.undertow);await shot('undertow');}
  await restore(p,s.base,f.spillway);await shot('spillway');
  await restore(p,s.base,f.spillway,'en','high');await p.waitForTimeout(500);await shot('spillway-fine');
+ await restore(p,s.base,f.coverFight);await until(p,()=>window.tideglassReadout(false).cover[0]>.55);await shot('arch-combat');
+ await restore(p,s.base,f.coverFight,'en','high');await until(p,()=>window.tideglassReadout(false).cover[0]>.55);await shot('arch-combat-fine');
+ if(f.returnProof){
+   await restore(p,s.base,f.returnProof);await p.locator('.combat-call.break').waitFor({timeout:5000});await shot('gold-return');
+ }
  if(f.chime){await restore(p,s.base,f.chime);await p.keyboard.press('q');await shot('chime');}
  await restore(p,s.base,f.finish,'ru');await p.keyboard.press('e');await until(p,()=>window.tideglassReadout().screen==='won');await shot('tide-ru');
  await restore(p,s.base,f.nearLoss);await until(p,()=>window.tideglassReadout().screen==='lost');await shot('loss');
